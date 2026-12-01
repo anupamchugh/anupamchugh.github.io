@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Hands · recorded tool receipts</title>
+  <style>
+    :root{--ink:#10212a;--muted:#6d7880;--panel:#f3f5f6;--line:#d9e0e3;--blue:#087ff5;--hand:#426d7b;--glow:#91f0c2;--radius:24px}
+    *{box-sizing:border-box} body{margin:0;background:#fff;color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45}
+    main{width:min(100% - 32px,980px);margin:0 auto;padding:48px 0 64px}.eyebrow{margin:0;color:var(--muted);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.top{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:8px}h1{font-size:clamp(2.5rem,7vw,5.5rem);line-height:.95;letter-spacing:-.07em;margin:8px 0 14px}h2{font-size:clamp(1.5rem,3vw,2.25rem);letter-spacing:-.04em;margin:0 0 8px}.lede{max-width:680px;color:#43515a;font-size:1.07rem;margin:0 0 28px}.source{font-size:.78rem;color:var(--muted);text-align:right;max-width:250px}.source strong{display:block;color:var(--ink);font-size:.9rem}
+    .scenario{display:flex;gap:8px;margin:0 0 22px;flex-wrap:wrap}.scenario button,.steps button{border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:750;cursor:pointer;transition:.18s ease}.scenario button{border-radius:999px;padding:9px 14px}.scenario button[aria-pressed=true],.scenario button:focus-visible{background:var(--ink);color:#fff;border-color:var(--ink)}button:focus-visible{outline:3px solid #8bc6ff;outline-offset:3px}
+    .hand-card{background:#10212a;border-radius:34px;padding:28px clamp(18px,5vw,54px);display:grid;grid-template-columns:minmax(220px,360px) 1fr;align-items:center;gap:clamp(24px,6vw,80px);min-height:340px}.hand{position:relative;width:min(100%,330px);aspect-ratio:1/1;margin:auto}.palm{position:absolute;background:var(--hand);width:55%;height:54%;left:25%;bottom:8%;border-radius:45% 48% 18% 18%;transform:rotate(-3deg);border:8px solid #0a1820}.finger{position:absolute;background:var(--hand);border:8px solid #0a1820;border-radius:999px;transform-origin:bottom center;transition:.25s ease;z-index:2}.finger.active{background:var(--glow);filter:drop-shadow(0 0 15px rgba(145,240,194,.55));transform:translateY(-7px) scale(1.06)}.thumb{width:24%;height:48%;left:5%;bottom:29%;transform:rotate(-48deg)}.index{width:18%;height:64%;left:30%;bottom:39%;transform:rotate(-7deg)}.middle{width:18%;height:72%;left:47%;bottom:42%;transform:rotate(4deg)}.ring{width:18%;height:62%;left:63%;bottom:38%;transform:rotate(12deg)}.pinky{width:17%;height:48%;left:78%;bottom:30%;transform:rotate(27deg)}.hand-legend{color:#fff}.hand-legend p{color:#b5c6cd;margin:6px 0 0}.finger-name{color:var(--glow);font-weight:850;font-size:1.3rem}.hand-note{margin-top:16px;font-size:.9rem;color:#b5c6cd}
+    .steps{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 18px}.steps button{padding:13px 17px;border-radius:999px;background:#f1f3f4}.steps button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.receipt{background:var(--panel);border-radius:var(--radius);padding:clamp(22px,4vw,36px);min-height:228px}.receipt-head{display:flex;justify-content:space-between;gap:16px;align-items:start;flex-wrap:wrap}.receipt .label{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#69757c;font-size:.93rem}.receipt h2{margin-top:5px}.receipt p{margin:8px 0}.detail{color:#43515a}.pill{display:inline-flex;border-radius:999px;background:#dfe7eb;padding:5px 10px;font:700 .75rem ui-monospace,SFMono-Regular,Menlo,monospace}.tokens{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#69757c;font-size:.88rem;margin-top:18px}.receipt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-top:16px}.receipt-grid div{border-top:1px solid var(--line);padding-top:8px}.receipt-grid dt{color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.07em}.receipt-grid dd{margin:2px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;overflow-wrap:anywhere}.footer{color:var(--muted);font-size:.88rem;margin-top:22px}.footer strong{color:var(--ink)}
+    @media(max-width:680px){main{padding-top:30px}.top{display:block}.source{text-align:left;margin-top:14px}.hand-card{grid-template-columns:1fr;gap:16px;padding:22px 18px}.hand{width:min(100%,290px)}.hand-legend{text-align:center}.receipt-grid{grid-template-columns:1fr}.steps{gap:7px}.steps button{flex:1 1 28%;padding:12px 9px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div><p class="eyebrow">A small, inspectable demo</p><h1>Agent Hands</h1></div><p class="source"><strong>Recorded Apple Intelligence run</strong>synthetic input · no live model call</p></div>
+  <p class="lede">Five fingers make an agent’s handoff legible: scope the request, read the artifact, check the match, draft the next step, then review. Choose a recorded sample and tap a finger to inspect its receipt.</p>
+  <div class="scenario" role="group" aria-label="Recorded sample"><button type="button" data-scenario="movement" aria-pressed="true">Movement · rep-3</button><button type="button" data-scenario="meals" aria-pressed="false">Meals · meal-1</button></div>
+  <section class="hand-card" aria-label="Agent Hands process diagram">
+    <div class="hand" aria-hidden="true"><div class="palm"></div><div class="finger thumb" data-finger="review"></div><div class="finger index" data-finger="scope"></div><div class="finger middle" data-finger="read"></div><div class="finger ring active" data-finger="check"></div><div class="finger pinky" data-finger="draft"></div></div>
+    <div class="hand-legend"><div class="finger-name" id="fingerName">Check · ring finger</div><h2 id="handTitle">Match the receipt</h2><p id="handDescription">The selected artifact and returned fact must agree before anything is prepared.</p><p class="hand-note">Each highlight opens a recorded step.</p></div>
+  </section>
+  <nav class="steps" aria-label="Agent steps"><button type="button" data-step="scope" aria-pressed="false">Scope</button><button type="button" data-step="read" aria-pressed="false">Read</button><button type="button" data-step="check" aria-pressed="true">Check</button><button type="button" data-step="draft" aria-pressed="false">Draft</button><button type="button" data-step="review" aria-pressed="false">Review</button></nav>
+  <section class="receipt" aria-live="polite" aria-atomic="true"><div class="receipt-head"><div><div class="label" id="receiptLabel">validate · recorded step</div><h2 id="receiptTitle">Identifier and fact match the selected artifact</h2></div><span class="pill" id="receiptScenario">movement</span></div><p class="detail" id="receiptDetail">rep-3 · “The left knee is obscured.”</p><div class="receipt-grid"><div><dt>provenance</dt><dd id="receiptProvenance">local Apple Intelligence run</dd></div><div><dt>request</dt><dd id="receiptPrompt">Explain rep 3.</dd></div><div><dt>elapsed</dt><dd id="receiptElapsed">—</dd></div><div><dt>tokens</dt><dd id="receiptTokens">—</dd></div></div><p class="tokens" id="tokenNote">Swift matched the draft to the selected artifact.</p></section>
+  <p class="footer"><strong>What this proves:</strong> the fixture records tool names, outputs, elapsed time, and token counts. This page replays the receipt in your browser.</p>
+</main>
+<script>
+  const fixture = {
+  "movement": {
+    "scenario": "movement",
+    "prompt": "Explain rep 3.",
+    "finger": {
+      "scope": "index finger",
+      "read": "middle finger",
+      "check": "ring finger",
+      "draft": "little finger",
+      "review": "thumb"
+    },
+    "steps": {
+      "scope": {
+        "label": "activate_skill",
+        "title": "Activated movement-review-v1",
+        "detail": "Selected the named skill for this sample.",
+        "note": "The model returned a skill activation receipt.",
+        "elapsed": "8,776 ms",
+        "tokens": "348 in · 17 out"
+      },
+      "read": {
+        "label": "readSelectedArtifact",
+        "title": "Read artifact rep-3",
+        "detail": "Rep 3 starts at 4 seconds. The left knee is obscured.",
+        "note": "Token counts are for this recorded model request.",
+        "elapsed": "3,632 ms",
+        "tokens": "529 in · 39 out"
+      },
+      "check": {
+        "label": "validate",
+        "title": "Identifier and fact match the selected artifact",
+        "detail": "Rep 3 starts at 4 seconds. The left knee is obscured.",
+        "note": "Swift checked the draft against the selected artifact.",
+        "elapsed": "—",
+        "tokens": "—"
+      },
+      "draft": {
+        "label": "prepareReview",
+        "title": "Read-only review ready",
+        "detail": "Open the replay at 4 seconds. Keep the knee observation unavailable.",
+        "note": "This is a read-only proposal.",
+        "elapsed": "—",
+        "tokens": "—"
+      },
+      "review": {
+        "label": "review",
+        "title": "Review the proposed action",
+        "detail": "Open the replay at 4 seconds. Keep the knee observation unavailable.",
+        "note": "The replay ends at review.",
+        "elapsed": "—",
+        "tokens": "—"
+      }
+    }
+  },
+  "meals": {
+    "scenario": "meals",
+    "prompt": "What could I eat after this session?",
+    "finger": {
+      "scope": "index finger",
+      "read": "middle finger",
+      "check": "ring finger",
+      "draft": "little finger",
+      "review": "thumb"
+    },
+    "steps": {
+      "scope": {
+        "label": "activate_skill",
+        "title": "Activated meals-review-v1",
+        "detail": "Selected the named skill for this sample.",
+        "note": "The model returned a skill activation receipt.",
+        "elapsed": "3,544 ms",
+        "tokens": "352 in · 15 out"
+      },
+      "read": {
+        "label": "readSelectedArtifact",
+        "title": "Read artifact meal-1",
+        "detail": "The saved preference is vegetarian. The example meal is dal and rice.",
+        "note": "Token counts are for this recorded model request.",
+        "elapsed": "3,902 ms",
+        "tokens": "534 in · 37 out"
+      },
+      "check": {
+        "label": "validate",
+        "title": "Identifier and fact match the selected artifact",
+        "detail": "The saved preference is vegetarian. The example meal is dal and rice.",
+        "note": "Swift checked the draft against the selected artifact.",
+        "elapsed": "—",
+        "tokens": "—"
+      },
+      "draft": {
+        "label": "prepareReview",
+        "title": "Read-only review ready",
+        "detail": "Review dal and rice. Ingredient availability is unknown. Open Swiggy requires its own action.",
+        "note": "This is a read-only proposal.",
+        "elapsed": "—",
+        "tokens": "—"
+      },
+      "review": {
+        "label": "review",
+        "title": "Review the proposed action",
+        "detail": "Review dal and rice. Ingredient availability is unknown. Open Swiggy requires its own action.",
+        "note": "The replay ends at review.",
+        "elapsed": "—",
+        "tokens": "—"
+      }
+    }
+  }
+};
+  const copy={scope:['Scope','Set the boundary','Choose the skill and artifact before reading.'],read:['Read','Read the artifact','Bring back only the selected artifact and its recorded fact.'],check:['Check','Match the receipt','The selected artifact and returned fact must agree before anything is prepared.'],draft:['Draft','Prepare the handoff','Turn the verified fact into a constrained next step.'],review:['Review','Keep the boundary visible','Show what is known, what is unavailable, and what would require a separate action.']};
+  let scenario='movement',step='check';
+  const $=id=>document.getElementById(id);
+  function render(){const f=fixture[scenario],s=f.steps[step],c=copy[step];document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.step===step));document.querySelectorAll('.finger').forEach(x=>x.classList.toggle('active',x.dataset.finger===step));$('fingerName').textContent=c[0]+' · '+f.finger[step];$('handTitle').textContent=c[1];$('handDescription').textContent=c[2];$('receiptLabel').textContent=s.label+' · recorded step';$('receiptTitle').textContent=s.title;$('receiptDetail').textContent=s.detail;$('receiptScenario').textContent=f.scenario;$('receiptPrompt').textContent=f.prompt;$('receiptElapsed').textContent=s.elapsed;$('receiptTokens').textContent=s.tokens;$('tokenNote').textContent=s.note;}
+  document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{step=b.dataset.step;render()}));document.querySelectorAll('[data-scenario]').forEach(b=>b.addEventListener('click',()=>{scenario=b.dataset.scenario;document.querySelectorAll('[data-scenario]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));render();
+</script>
+</body>
+</html>

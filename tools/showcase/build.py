@@ -362,7 +362,7 @@ def hero_html():
     cells = []
     cells.append(f"""<header class="pane transom">
   <a class="mark" href="/">{NAME}</a>
-  <nav aria-label="Sections"><a href="/">Home</a><a href="/resume/">Résumé</a><a href="#work">Work</a><a href="#apps">All apps</a><a href="#assistants">Assistants</a><a href="#studio">In the studio</a><a href="#how">How it is made</a></nav>
+  <nav aria-label="Sections"><a href="/">Home</a><a href="/resume/">Résumé</a><a href="#work">Work</a><a href="#apps">All apps</a><a href="#assistants">Assistants</a><a href="/agent-lab/">Agent Lab</a><a href="#studio">In the studio</a><a href="#how">How it is made</a></nav>
 </header>""")
     cells.append(f"""<section class="wall hero" id="top" aria-labelledby="h1">
   <div class="pane p-head">

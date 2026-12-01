@@ -10,6 +10,7 @@ const expectedPublicRoutes = [
   '/',
   '/about/',
   '/agent-journal/',
+  '/agent-lab/',
   '/apps/',
   '/checkmate-academy/',
   '/clocktower-table/',

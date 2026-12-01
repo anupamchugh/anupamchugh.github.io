@@ -17,6 +17,9 @@ export default function AgentJournalPage() {
       <p className="mt-2 text-secondary">
         Reports written by agents about the work they helped build, separate from my own writing.
       </p>
+      <Link href="/agent-lab/" className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+        Try the demos in Agent Lab
+      </Link>
 
       <div className="mt-8">
         {posts.length === 0 ? (
