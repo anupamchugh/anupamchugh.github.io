@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Housie · Quorion Table</title>
+<style>
+:root{color-scheme:dark;--felt:#0b2220;--panel:#132f2b;--rim:#315249;--ink:#edf2e9;--sub:#a9c2b6;--mint:#a9e3c9;--gold:#f5c785;--paper:#f4ebd9;--char:#21382d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3c34,var(--felt) 62%);color:var(--ink);font:15px/1.45 system-ui,sans-serif;min-height:100dvh}
+button,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e8974c;outline-offset:2px}
+.shell{max-width:1300px;margin:auto;padding:0 28px 44px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid var(--rim)}
+.brand,.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;color:var(--mint)}.preview{color:var(--sub);font-size:.78rem}.heading{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:28px 0}
+h1,h2,p{margin:0}h1{font:clamp(2.7rem,8vw,5.5rem)/.96 Georgia,serif;letter-spacing:-.05em}h2{font:1.7rem/1.1 Georgia,serif}.subtitle{color:var(--sub);margin-top:10px}
+.layout{display:grid;grid-template-columns:minmax(180px,.83fr) minmax(365px,1.65fr) minmax(240px,1fr);align-items:start;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--rim);border-radius:20px;padding:19px;min-width:0}.call{display:grid;gap:13px}.ball{width:110px;aspect-ratio:1;display:grid;place-items:center;margin:auto;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ffefbe,#edc079 64%,#ac6f35);color:#352515;font:700 3.6rem/.9 Georgia,serif;box-shadow:0 9px 28px #061713,inset 0 0 0 6px #ffffff24}
+.callinfo{text-align:center;color:var(--sub);font-size:.83rem}.controls{display:grid;gap:8px}.primary,.secondary,select{border-radius:10px;border:1px solid var(--rim);padding:9px 12px;min-height:44px;font-weight:650}.primary{background:var(--mint);color:#102d24;border-color:transparent}.secondary,select{background:#1a3933;color:var(--ink)}.primary:disabled,.secondary:disabled{opacity:.52}
+.board{grid-column:1;margin-top:16px}.boardgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:12px;text-align:center;font:600 .68rem/1.75 ui-monospace,monospace;color:var(--sub)}
+.boardgrid span{border-radius:3px;background:#24413b}.boardgrid .called{background:#91cbb1;color:#102d24}.boardgrid .latest{background:var(--gold);color:#352515}
+.ticketPanel{background:var(--paper);color:var(--char);padding:19px;border-color:#f7e5bd}.ticketHeader,.sectionHeader{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}.ticketHeader p{font-size:.86rem}
+.ticket{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:15px}.cell{min-width:0;min-height:48px;border-radius:6px;border:1px solid #d5c5a5;background:#e7d8b8;color:#514a36;padding:0;position:relative;font:700 clamp(.77rem,2.5vw,1.25rem)/1 ui-monospace,monospace}.cell.blank{border:0;background:#ece1cc}.cell.ready{background:#f8d18e;color:#352515;border-color:#976d36}.cell.marked{background:#285c49;color:white;border-color:#285c49}.cell.marked::after{position:absolute;inset-block-start:3px;inset-inline-end:3px;content:'✓';font:600 .63rem system-ui}
+.claims{margin-top:16px;display:grid;gap:2px}.claim{width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:start;border:0;border-radius:8px;padding:6px 10px;color:var(--ink);background:#1d3c35}.claim:hover,.secondary:hover{background:#285046}.claim span{color:var(--sub);font-size:.78rem}.claim.verified span{color:var(--mint)}.legend{color:#545b49;font-size:.8rem;margin-top:10px}
+.events{list-style:none;margin:14px 0 0;padding:0;min-height:105px;display:grid;gap:10px}.events li{display:grid;grid-template-columns:83px minmax(0,1fr);gap:8px;font-size:.83rem}.events b{color:var(--mint);font-size:.75rem}.events li:first-child b{color:var(--gold)}.status{margin-top:12px;color:var(--gold);font-size:.88rem}
+.host{margin-top:20px;padding-top:16px;border-top:1px solid var(--rim);display:grid;gap:9px}.host p,.note{font-size:.8rem;color:var(--sub)}.host label{font-weight:700}.host output{font-size:.89rem;color:var(--mint);min-height:2.6em}summary{cursor:pointer;color:var(--sub)}.mobileBoard{display:none}
+@media(max-width:940px){.layout{grid-template-columns:minmax(165px,.8fr) minmax(340px,1.4fr)}.activity{grid-column:1/-1}}
+@media(max-width:590px){.shell{padding-inline:12px}.top{padding:12px 0}.heading{margin:15px 0;align-items:center}.heading .secondary{min-height:40px}.subtitle{display:none}.layout{grid-template-columns:minmax(0,1fr);gap:12px}.panel{padding:13px}.call{grid-template-columns:72px minmax(0,1fr);align-items:center;gap:10px}.ball{grid-row:1/3;width:67px;font-size:2.2rem}.callinfo{text-align:start}.controls{display:flex;flex-wrap:wrap;gap:5px}.controls button{min-height:40px;padding:6px 8px;font-size:.8rem}.desktopBoard{display:none}.mobileBoard{display:block;margin:0}.cell{min-height:44px}.activity{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand">Quorion Table</div><div class="preview">Housie · interactive design prototype</div></header>
+<div class="heading"><div><h1>Housie</h1><p class="subtitle">Call numbers, mark your ticket, claim a line.</p></div><button class="secondary" id="reset">New round</button></div>
+<main class="layout">
+<section aria-label="Caller and round controls">
+<div class="panel call"><div class="ball" id="ball" aria-label="Latest call">—</div><div class="callinfo" id="callinfo"></div>
+<div class="controls"><button class="primary" id="call">Call next</button><button class="secondary" id="turn">Agent turn</button><button class="secondary" id="auto">Auto-play</button></div></div>
+<section class="panel board desktopBoard" aria-label="Called numbers"><h2>Call board</h2><div class="boardgrid"></div></section>
+</section>
+<section aria-label="Ticket and claims">
+<div class="panel ticketPanel"><div class="ticketHeader"><h2>Your ticket</h2><p id="marks"></p></div><div class="ticket" id="ticket"></div><p class="legend">Tap a called number to mark it.</p></div>
+<section class="panel claims" id="claims" aria-label="Prize claims"></section>
+</section>
+<section class="panel activity">
+<div class="sectionHeader"><h2>Agent activity</h2></div><ul class="events" id="events"></ul><p class="status" id="status" role="status"></p>
+<div class="host"><label for="host">Ask the host</label><select id="host"><option value="">Choose a question</option><option value="latest">What was the last call?</option><option value="marks">What can I mark?</option><option value="full">How close is Full House?</option></select><output id="answer" for="host" aria-live="polite"></output><p>Answers come from this round.</p></div>
+</section>
+<details class="panel board mobileBoard"><summary>Call board</summary><div class="boardgrid"></div></details>
+</main>
+</div>
+<script>
+'use strict';
+const rows = [[4,null,21,null,43,null,64,null,82],[null,12,25,31,null,54,null,73,null],[8,null,null,38,47,null,69,null,90]];
+const numbers = rows.flat().filter(Boolean);
+const prizes = [
+  {name:'Early Five', eligible:numbers, target:5},
+  ...['Top Line','Middle Line','Bottom Line'].map((name,i)=>({name,eligible:rows[i].filter(Boolean),target:5})),
+  {name:'Full House', eligible:numbers, target:15}
+];
+const byId = id => document.getElementById(id);
+const boards = document.querySelectorAll('.boardgrid');
+let deck, calls, marks, verified, events, message, timer;
+function reset(practice) {
+  stop();
+  const first = practice ? rows[0].filter(Boolean) : [];
+  const remaining = Array.from({length:90},(_,i)=>i+1).filter(n=>!first.includes(n));
+  for (let i=remaining.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [remaining[i],remaining[j]]=[remaining[j],remaining[i]];
+  }
+  deck = [...first,...remaining];
+  calls=[]; marks=new Set(); verified=new Set(); events=[];
+  message=practice ? 'Practice round. The first five calls match the top line.' : 'Call a number to start.';
+  byId('host').value='';
+  render();
+}
+function record(role, detail) { events.unshift({role,detail}); events=events.slice(0,7); }
+function progress(prize) { return Math.min(prize.target,prize.eligible.filter(n=>marks.has(n)).length); }
+function hasWon() { return verified.has('Full House'); }
+function canCall() { return !hasWon() && calls.length < deck.length; }
+function markable() { return numbers.filter(n=>calls.includes(n)&&!marks.has(n)); }
+function callNext() {
+  if (!canCall()) return;
+  const n=deck[calls.length];
+  calls.push(n);
+  record('Caller', 'Called '+n);
+  message=n+' called.';
+}
+function mark(n) {
+  if (hasWon() || !markable().includes(n)) return;
+  marks.add(n);
+  record('Ticket player','Marked '+n);
+  message=n+' marked.';
+}
+function check(prize) {
+  if (verified.has(prize.name)) return;
+  const count=progress(prize);
+  if (count===prize.target) {
+    verified.add(prize.name);
+    message=prize.name+' verified.';
+  } else {
+    message=prize.name+' needs '+(prize.target-count)+' more marks.';
+  }
+  record('Referee',message);
+}
+function playTurn() {
+  callNext();
+  markable().forEach(mark);
+  prizes.filter(p=>progress(p)===p.target).forEach(check);
+  if (hasWon() || (!canCall() && !markable().length)) stop();
+  render();
+}
+function stop() { clearInterval(timer); timer=null; }
+function answer() {
+  const topic=byId('host').value;
+  let result='';
+  if(topic==='latest') result=calls.length ? 'The last number was '+calls.at(-1)+'.' : 'The first number is still to be called.';
+  if(topic==='marks') result=markable().length ? 'You can mark '+markable().join(', ')+'.' : 'There are no called numbers left to mark.';
+  if(topic==='full') result=hasWon() ? 'The referee verified Full House.' : marks.size+' of 15 marked. '+(15-marks.size)+' to go.';
+  byId('answer').textContent=result;
+}
+function render() {
+  const current=calls.at(-1);
+  const playable=canCall() || markable().length>0;
+  byId('ball').textContent=current??'—';
+  byId('ball').setAttribute('aria-label',current ? 'Latest call '+current : 'No numbers called');
+  byId('callinfo').textContent=calls.length+' of 90 called';
+  byId('marks').textContent=marks.size+' / 15 marked';
+  byId('call').disabled=!canCall() || !!timer;
+  byId('turn').disabled=!playable || !!timer;
+  byId('auto').disabled=!playable && !timer;
+  byId('auto').textContent=timer?'Pause':'Auto-play';
+  byId('status').textContent=message;
+  const focusedTicket=document.activeElement?.dataset.ticket;
+  const focusedClaim=document.activeElement?.dataset.claim;
+  byId('ticket').innerHTML=rows.flat().map(n=>{
+    if(!n)return '<span class="cell blank" aria-hidden="true"></span>';
+    const marked=marks.has(n), ready=calls.includes(n)&&!marked;
+    const state=marked?'marked':ready?'called':'uncalled';
+    return '<button data-ticket="'+n+'" class="cell '+(marked?'marked':ready?'ready':'')+'" aria-label="'+n+' '+state+'" aria-disabled="'+(!ready||hasWon()||!!timer)+'">'+n+'</button>';
+  }).join('');
+  byId('claims').innerHTML=prizes.map((p,i)=>'<button class="claim '+(verified.has(p.name)?'verified':'')+'" data-claim="'+i+'">'+p.name+'<span>'+(verified.has(p.name)?'✓ Verified':progress(p)+' / '+p.target)+'</span></button>').join('');
+  if(focusedTicket) byId('ticket').querySelector('[data-ticket="'+focusedTicket+'"]')?.focus();
+  if(focusedClaim) byId('claims').querySelector('[data-claim="'+focusedClaim+'"]')?.focus();
+  byId('events').innerHTML=events.length?events.map(e=>'<li><b>'+e.role+'</b><span>'+e.detail+'</span></li>').join(''):'<li class="note">Activity appears when the round starts.</li>';
+  const board=Array.from({length:90},(_,i)=>{
+    const n=i+1;
+    return '<span class="'+(current===n?'latest':calls.includes(n)?'called':'')+'" aria-label="'+n+(calls.includes(n)?' called':' uncalled')+'">'+n+'</span>';
+  }).join('');
+  boards.forEach(el=>el.innerHTML=board);
+  answer();
+}
+byId('reset').onclick=()=>reset(false);
+byId('call').onclick=()=>{callNext();render();};
+byId('turn').onclick=playTurn;
+byId('auto').onclick=()=>{
+  if(timer) stop();
+  else {
+    timer=setInterval(playTurn,145);
+    playTurn();
+  }
+  render();
+};
+byId('ticket').onclick=e=>{
+  const button=e.target.closest('[data-ticket]');
+  if(button?.getAttribute('aria-disabled')==='false') {mark(Number(button.dataset.ticket));render();}
+};
+byId('claims').onclick=e=>{
+  const button=e.target.closest('[data-claim]');
+  if(button){check(prizes[Number(button.dataset.claim)]);render();}
+};
+byId('host').onchange=answer;
+reset(true);
+</script>
+</body>
+</html>

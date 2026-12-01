@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Council</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5eddc;background:#171925;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1170px;margin:auto;padding:38px 23px}.mast{display:flex;justify-content:space-between;align-items:end;gap:22px;margin-bottom:26px}h1,h2,h3,p{margin:0}h1{font:600 clamp(46px,8vw,92px)/.86 Georgia,serif;letter-spacing:-.059em}.intro{color:#cbc9d7;margin-top:13px}.demo{font-size:12px;color:#f6d5a2;font-weight:750;border:1px solid #71685c;padding:6px 10px;border-radius:22px;white-space:nowrap}.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{text-align:left;width:100%;height:clamp(135px,17vw,196px);padding:0;perspective:1000px;border:0;background:transparent;border-radius:16px;cursor:pointer;color:#141c22}.cardinner{position:relative;height:100%;transform-style:preserve-3d;transition:transform .48s}.card[aria-pressed=true] .cardinner{transform:rotateY(180deg)}.cardface{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;overflow:hidden;padding:15px 16px;display:flex;align-items:stretch;flex-direction:column;justify-content:space-between;border:1px solid #f5eddc99;background:var(--color);box-shadow:0 11px 17px #10111b80}.front::before{content:"";position:absolute;pointer-events:none;right:-20%;top:-25%;width:88%;height:175%;background:repeating-radial-gradient(ellipse at 80% 44%,transparent 0 10px,#fff7df69 11px 12px,transparent 13px 18px),linear-gradient(130deg,transparent,#fff8d67a,transparent);transform:rotate(-19deg)}.cardface>*{z-index:1}.back{transform:rotateY(180deg);background:#f4eee0}.name{font:600 clamp(23px,3.4vw,40px)/1 Georgia,serif;letter-spacing:-.04em}.cardlabel,.flip{font-size:12px;font-weight:750}.cardfooter{display:flex;justify-content:space-between}.deckpart>button+button{margin:8px 0 0}.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;margin-top:23px}.panel{background:#242638;border:1px solid #404255;border-radius:18px;padding:19px;display:flex;flex-direction:column;gap:12px}h2{font:600 27px/1 Georgia,serif;letter-spacing:-.035em}.sub{color:#cac8d8;font-size:13px}.group{display:flex;flex-wrap:wrap;gap:9px;align-items:end}.group label{flex:1;min-width:120px;font-size:12px;color:#dedbe7}button,input,select{font:inherit}input,select{width:100%;margin-top:5px;padding:9px 10px;border-radius:8px;border:1px solid #666779;background:#1a1c2b;color:#fff;min-height:43px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffdc96;outline-offset:3px}.minor,.primary{border:1px solid #646577;border-radius:9px;padding:8px 12px;cursor:pointer;background:#26283a;color:#f8efdc;font-size:13px;font-weight:700;min-height:41px}.primary{background:#ecd39b;border-color:#ecd39b;color:#29223b;align-self:flex-start}.drop{min-height:64px;padding:10px;border:1px dashed #7f8199;border-radius:10px;color:#efdbc3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.drop.over{background:#35334a}.chip{border:0;background:#3a3c4f;color:#f6ecda;padding:6px 9px;border-radius:8px;cursor:pointer}.result{background:#171925;border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:4px;line-height:1.4}.result strong{color:#ffe0a1}.results{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px}.terms{margin-top:4px}.terms summary{cursor:pointer;color:#f6d5a2;font-size:13px}.terms ul{padding:0 0 0 18px;color:#dfdce7;font-size:12px}.foot{color:#c7c4d3;font-size:12px;margin-top:17px}@media(max-width:710px){main{padding:26px 14px}.grid{grid-template-columns:1fr}.mast{align-items:start;flex-direction:column;gap:10px}.deck{gap:7px}.cardface{padding:10px;line-height:1.25}.name{font-size:clamp(16px,5vw,28px)}.cardlabel,.flip{font-size:9px}.deckpart .minor{width:100%;padding:5px;font-size:11px}.cardfooter{gap:3px;flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){.cardinner{transition:none}}
+</style>
+<main>
+<header class="mast"><div><h1>Card Council</h1><p class="intro">Deal your cards. Hear their case. See what the numbers say.</p></div><span class="demo">Invented cards &amp; offers</span></header>
+<div class="deck" id="deck" aria-label="Card deck"></div>
+<div class="grid">
+  <section class="panel"><h2>Set the scenario</h2>
+    <div class="group"><label>Spend (₹)<input id="spend" type="number" inputmode="numeric" min="1" max="100000" step="1" value="2500"></label>
+    <label>Category<select id="category"><option value="groceries">Groceries</option><option value="fuel">Fuel</option></select></label></div>
+    <div class="drop" id="table" aria-label="Cards in this round"></div>
+    <p class="sub">Drag a card here or use its Deal button.</p>
+    <button class="primary" id="compare">Ask the Dealer</button>
+  </section>
+  <section class="panel"><h2>Dealer’s comparison</h2><p class="sub" id="report" role="status"></p>
+    <ul class="results" id="results"></ul>
+    <details class="terms" id="terms"><summary>What the card agents checked</summary><ul id="toolread"></ul></details>
+  </section>
+</div>
+<p class="foot">Interactive prototype. Reward estimates use fictional terms. There is no account, payment, or live offer lookup in this demo.</p>
+</main>
+<script>
+const cards=[
+ {id:'fern',name:'Fern',color:'#a9c5a8',rate:5,cap:50,category:'groceries'},
+ {id:'slate',name:'Slate',color:'#aca9d6',rate:3,cap:300,category:'groceries'},
+ {id:'moss',name:'Moss',color:'#dfb885',rate:15,cap:null,category:'groceries'}
+];
+const table=new Set(cards.map(c=>c.id));
+const byId=id=>document.getElementById(id);
+const rupees=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+function element(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
+function updateTable(){
+ byId('table').replaceChildren(...(table.size ? cards.filter(c=>table.has(c.id)).map(c=>{
+   const chip=element('button',c.name+' ×','chip'); chip.setAttribute('aria-label','Remove '+c.name+' from comparison');
+   chip.onclick=()=>{table.delete(c.id);updateTable();stale()}; return chip;
+ }) : [element('span','Deal a card to start.')]));
+ for(const c of cards){
+   const button=byId('deal-'+c.id);
+   button.textContent=table.has(c.id)?'Dealt':'Deal '+c.name;button.disabled=table.has(c.id);
+ }
+}
+function deal(id){if(cards.some(c=>c.id===id)&&!table.has(id)){table.add(id);updateTable();stale()}}
+function stale(){byId('results').replaceChildren();byId('toolread').replaceChildren();byId('report').textContent='Run the Dealer for the current selection.'}
+for(const c of cards){
+ const box=element('div',null,'deckpart'), flip=element('button',null,'card');
+ flip.style.setProperty('--color',c.color);flip.setAttribute('aria-label','Flip '+c.name+' card');flip.setAttribute('aria-pressed','false');flip.draggable=true;flip.id='flip-'+c.id;
+ const inner=element('span',null,'cardinner');inner.style.display='block';
+ const front=element('span',null,'cardface front'),back=element('span',null,'cardface back');
+ const meta=element('span',null,'cardfooter');meta.append(element('span','Offer agent','cardlabel'),element('span','Flip ↻','flip'));
+ front.append(element('span','Council card','cardlabel'),element('span',c.name,'name'),meta);
+ back.append(element('span',c.name+' · terms','cardlabel'),element('strong',c.rate+'% on groceries'),element('span',c.cap===null?'Cap missing':rupees.format(c.cap)+' reward cap','flip'));
+ back.setAttribute('aria-hidden','true');inner.append(front,back);flip.append(inner);
+ flip.onclick=()=>{const on=flip.getAttribute('aria-pressed')==='true';flip.setAttribute('aria-pressed',String(!on));front.setAttribute('aria-hidden',String(!on));back.setAttribute('aria-hidden',String(on))};
+ flip.ondragstart=e=>e.dataTransfer.setData('text/plain',c.id);
+ const button=element('button',null,'minor');button.id='deal-'+c.id;button.onclick=()=>deal(c.id);
+ box.append(flip,button);byId('deck').append(box);
+}
+byId('table').ondragover=e=>{e.preventDefault();byId('table').classList.add('over')};
+byId('table').ondragleave=()=>byId('table').classList.remove('over');
+byId('table').ondrop=e=>{e.preventDefault();byId('table').classList.remove('over');deal(e.dataTransfer.getData('text/plain'))};
+byId('spend').oninput=stale;byId('category').onchange=stale;
+function compare(){
+ const spend=Number(byId('spend').value), category=byId('category').value;
+ if(!Number.isInteger(spend)||spend<1||spend>100000||!table.size){
+   byId('report').textContent='Enter a whole-rupee amount from ₹1 to ₹1,00,000 and deal at least one card.';return;
+ }
+ const verdicts=cards.filter(c=>table.has(c.id)).map(c=>({c,value:c.category===category&&c.cap!==null?Math.min(spend*c.rate/100,c.cap):null,
+   detail:c.category!==category?'Category excluded.':c.cap===null?'Unranked until the reward cap is known.':c.rate+'% rate · '+rupees.format(c.cap)+' reward cap.'}));
+ verdicts.sort((a,b)=>(b.value??-1)-(a.value??-1));
+ const best=verdicts[0]?.value;
+ const leaders=best===null?[]:verdicts.filter(v=>v.value===best);
+ byId('report').textContent=leaders.length>1?'Tie · '+leaders.map(v=>v.c.name).join(' and ')+'.':leaders.length===1?leaders[0].c.name+' leads for this scenario.':'No qualifying offer in this scenario.';
+ byId('results').replaceChildren(...verdicts.map((v)=>{
+   const row=element('li',null,'result');
+   row.append(element('strong',v.c.name+(v.value===null?'': ' · '+rupees.format(v.value))),element('span',v.detail,'sub'));return row;
+ }));
+ byId('toolread').replaceChildren(...verdicts.map(v=>element('li',v.c.name+' agent · Read sample terms · '+v.detail)));
+}
+byId('compare').onclick=compare;updateTable();compare();
+</script>
+</html>
