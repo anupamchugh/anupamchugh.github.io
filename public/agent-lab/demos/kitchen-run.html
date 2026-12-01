@@ -37,6 +37,7 @@
 <div class="utility">
 <button type="button" id="restart">Restart sample</button>
 <button type="button" id="export" disabled>Download receipt</button>
+<button type="button" id="share-note" disabled>Download Alcor note</button>
 <span id="receipt-status" role="status"></span>
 </div>
 </section>
@@ -77,6 +78,7 @@ function render() {
   $("hold").hidden = stage !== 2;
   $("hold").disabled = explicitlyHeld;
   $("export").disabled = events.length === 0;
+  $("share-note").disabled = events.length === 0;
   $("timeline").replaceChildren(...stages.slice(0,4).map((item,index) => {
     const li = document.createElement("li");
     li.textContent = item.title;
@@ -122,17 +124,34 @@ $("restart").addEventListener("click", () => {
   render();
   $("advance").focus();
 });
-$("export").addEventListener("click", () => {
-  if(!events.length) return;
-  const packet = { schemaVersion:1, mode:"simulation", recipe:"sample-dal", stage:stages[stage].status, events };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:"application/json"}));
+function downloadJSON(value, name, status) {
+  const blob = new Blob([JSON.stringify(value, null, 2)], { type:"application/json" });
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "kitchen-run-receipt.json";
+  link.download = name;
   link.click();
-  setTimeout(() => URL.revokeObjectURL(url),1000);
-  $("receipt-status").textContent = "Sample receipt downloaded.";
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $("receipt-status").textContent = status;
+}
+$("export").addEventListener("click", () => {
+  if(!events.length) return;
+  downloadJSON(
+    { schemaVersion:1, mode:"simulation", recipe:"sample-dal", stage:stages[stage].status, events },
+    "kitchen-run-receipt.json", "Sample receipt downloaded."
+  );
 });
+$("share-note").addEventListener("click", () => {
+  if(!events.length) return;
+  const observations = events.map(event => event.title + " (" + event.source + "): " + event.detail);
+  const body = ["Simulated cook · " + stages[stage].status, ...observations].join("\n");
+  const sentAt = (Date.now() - Date.UTC(2001, 0, 1)) / 1000;
+  downloadJSON(
+    { version:1, title:"Kitchen run review", body, source:"Kitchen Run Review", sentAt },
+    "kitchen-run-alcor-note.json", "Alcor note downloaded."
+  );
+});
+
 render();
 </script>
 </body>
