@@ -34,11 +34,23 @@ function Clip({ src, poster, label }: { src: string; poster: string; label: stri
   return <video src={src} poster={poster} controls muted playsInline preload="none" aria-label={label} className={`${phone} bg-black`} />;
 }
 
+function ComingNext({ label, title, className, children }: { label: string; title: string; className: string; children: ReactNode }) {
+  return (
+    <section aria-label={label} className={`mt-4 rounded-[26px] p-6 sm:p-10 ${className}`}>
+      <p className="font-mono text-xs uppercase tracking-widest">{label}</p>
+      <p className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{title}</p>
+      {children}
+    </section>
+  );
+}
+
+const nextShot = 'h-[300px] w-auto shrink-0 rounded-[22px]';
+
 const breakline = (
   <Chapter
     id="breakline"
     kicker="movement · gym · meals"
-    status={<a href="https://apps.apple.com/us/app/breakline-surf/id6785873182" className="text-[#1C7A3F] no-underline">● on the app store</a>}
+    status={<a href="https://apps.apple.com/us/app/breakline-surf/id6785873182" className="text-[#1C7A3F] no-underline">● 1.10 on the app store</a>}
   >
     <Panel className="bg-[#DDE8F2] text-[#16161A]">
       <div>
@@ -54,6 +66,24 @@ const breakline = (
         <Shot src="/home/breakline-home.webp" alt="Breakline home: surf, skate, golf and tennis" />
       </div>
     </Panel>
+    <ComingNext label="Coming next · 1.11 in App Review" title="A reading in seconds." className="border border-[#C9D8E6] bg-[#F1F6FA] text-[#16161A]">
+      <div className="mt-5 grid gap-6">
+        <div className="max-w-2xl">
+          <ul className="grid gap-3 leading-relaxed text-[#34404D]">
+            <li><strong className="text-[#16161A]">A measured reading from the demo,</strong> in about 3.6 seconds from the tap.</li>
+            <li><strong className="text-[#16161A]">Share the robot replay as a video,</strong> without giving Breakline access to Photos.</li>
+            <li><strong className="text-[#16161A]">A ball path drawn only when the detector confirms the ball.</strong></li>
+          </ul>
+          <p className="mt-4 text-sm text-[#34404D]">Still in progress and not released: 1.11 is waiting for App Review. iPhone simulator captures from 3 December 2026, with the built-in demo and drawn figures.</p>
+          <a href="/showcase/#breakline-next" className="mt-3 inline-block text-sm text-[#16161A] underline underline-offset-4">See what is coming in the showcase →</a>
+        </div>
+        <div className="flex gap-3 overflow-x-auto pb-2">
+          <Shot src="/showcase/img/breakline-next-reading.webp" alt="Breakline cover drive demo measured at contact: elbow 141 degrees, front knee 156 degrees" width={764} height={1000} className={nextShot} />
+          <Shot src="/showcase/img/breakline-next-ball-path.webp" alt="Breakline follow-through with the ball path the detector confirmed" width={764} height={1000} className={nextShot} />
+          <Shot src="/showcase/img/breakline-next-robot.webp" alt="Breakline robot replay of a drawn surf pop-up, with a share button" className={nextShot} />
+        </div>
+      </div>
+    </ComingNext>
   </Chapter>
 );
 
@@ -103,7 +133,7 @@ const contour = (
 );
 
 const wearover = (
-  <Chapter id="wearover" kicker="photo-first creativity · apple platforms" status={<a href="https://apps.apple.com/us/app/wearover-restyle-your-outfit/id6766553501" className="text-[#1C7A3F] no-underline">● on the App Store</a>}>
+  <Chapter id="wearover" kicker="photo-first creativity · apple platforms" status={<a href="https://apps.apple.com/us/app/wearover-restyle-your-outfit/id6766553501" className="text-[#1C7A3F] no-underline">● 3.0.11 on the App Store</a>}>
     <Panel className="bg-[#E9DDD5] text-[#241C1B]">
       <div>
         <p className={mono}>Wearover</p>
@@ -115,6 +145,13 @@ const wearover = (
       </div>
       <figure className="mx-auto w-full max-w-[360px]"><Shot src="/showcase/media/wearover-kurta-candidate.webp" alt="Wearover candidate build showing a street photo beside a cream kurta redraw" className="w-full rounded-[24px] shadow-xl" width={720} height={1280} /><figcaption className="mt-3 text-sm text-[#51413D]">iPhone capture from the 3.0.8 candidate. Source photo: RDNE Stock project / Pexels.</figcaption></figure>
     </Panel>
+    <ComingNext label="Coming next · 3.0.12 in App Review" title="Lens: Capture, Adjust, Result, Draw." className="border border-[#DCCBC0] bg-[#F6EEE9] text-[#241C1B]">
+      <p className="mt-3 max-w-2xl leading-relaxed text-[#51413D]">Wearover 3.0.11 is on the App Store for iPhone, Mac and Apple Vision Pro. Version 3.0.12, waiting for App Review on all three, brings a lens row: pick a lens to capture, adjust with a suggested prompt, compare the result, or draw on the garment. Image Playground runs only after you confirm a redraw.</p>
+      <figure className="mt-5">
+        <Shot src="/showcase/img/wearover-lens-mockup.webp" alt="Design mockup of the Wearover Lens release: Capture, Adjust, Result and Draw screens" width={2017} height={700} className="w-full rounded-2xl" />
+        <figcaption className="mt-2 text-sm text-[#51413D]">Design mockup, not an app screen. Not released yet.</figcaption>
+      </figure>
+    </ComingNext>
   </Chapter>
 );
 

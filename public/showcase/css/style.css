@@ -503,3 +503,9 @@ html.modal-open { overflow: hidden; }
 .doc-preview-shots figure { margin: 0; }
 .doc-preview-shots img { width: 100%; border-radius: 12px; }
 .doc-preview-shots figcaption { font-size: .875rem; margin-top: .3rem; }
+.next-list { display: grid; gap: .8rem; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+.next-list li { display: grid; gap: .2rem; }
+#breakline-next .breakline-shots { align-items: start; }
+#breakline-next .breakline-shots .phone { --w: 180px; }
+.wearover-visual .wearover-lens { grid-column: 1 / -1; }
+@media (max-width: 880px) { #breakline-next .breakline-shots { overflow-x: auto; } }

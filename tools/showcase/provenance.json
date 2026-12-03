@@ -685,6 +685,50 @@
     650,
     500
    ]
+  },
+  "breakline-next-reading.webp": {
+   "source": "tools/showcase/src-assets/apps/breakline-next-reading.png",
+   "kind": "capture",
+   "date": "2026-12-03",
+   "date_basis": "simulator capture taken this date",
+   "frozen": false,
+   "note": "iPhone simulator capture, 3 Dec 2026, from the Breakline 1.11 wow-moments branch (bd-a05.9), Debug build, built-in demo clip with a drawn figure (not a real person). Development work, not released. Contact frame of the cricket demo; the run logged 3.57 s from tap to the measured reading. Cropped to the reading above the floating assistant.",
+   "crop": [
+    0,
+    180,
+    1206,
+    1580
+   ]
+  },
+  "breakline-next-ball-path.webp": {
+   "source": "tools/showcase/src-assets/apps/breakline-next-ball-path.png",
+   "kind": "capture",
+   "date": "2026-12-03",
+   "date_basis": "simulator capture taken this date",
+   "frozen": false,
+   "note": "iPhone simulator capture, 3 Dec 2026, from the Breakline 1.11 wow-moments branch (bd-a05.9), Debug build, built-in demo clip with a drawn figure (not a real person). Development work, not released. Follow-through frame with the measured ball path. Cropped like the reading.",
+   "crop": [
+    0,
+    180,
+    1206,
+    1580
+   ]
+  },
+  "breakline-next-robot.webp": {
+   "source": "tools/showcase/src-assets/apps/breakline-next-robot.png",
+   "kind": "capture",
+   "date": "2026-12-03",
+   "date_basis": "simulator capture taken this date",
+   "frozen": false,
+   "note": "iPhone simulator capture, 3 Dec 2026, from the Breakline 1.11 wow-moments branch (bd-a05.9), Debug build, built-in demo clip with a drawn figure (not a real person). Development work, not released. Robot replay of the drawn surf pop-up, with the share button."
+  },
+  "wearover-lens-mockup.webp": {
+   "source": "tools/showcase/src-assets/apps/wearover-lens-mockup.png",
+   "kind": "mockup",
+   "date": "2026-12-03",
+   "date_basis": "date of the HTML design mockup in the Wearover repository (docs/mockups/2026-12-03-lens-release), captured with agent-browser on 3 Dec 2026",
+   "frozen": false,
+   "note": "Design mockup of the Wearover 3.0.12 Lens release (Capture, Adjust, Result, Draw), not an app screen. The mockup's stock test photo was replaced with a plain gradient before capture, because that photo shows a real person and is kept out of marketing. Rendered at 2x zoom, iPhone row only."
   }
  }
 }
