@@ -1,7 +1,7 @@
 {
   "owner": "Anupam Chugh",
   "source": "https://anupamchugh.github.io/apps/",
-  "asOf": "2026-11-27",
+  "asOf": "2026-12-04",
   "apps": [
     {
       "name": "Rifflet",
@@ -21,7 +21,7 @@
         "iOS"
       ],
       "appStoreUrl": "https://apps.apple.com/us/app/orbits-find-common-ground/id6759101340",
-      "version": "1.7.1"
+      "version": "1.7.2"
     },
     {
       "name": "EchoHunt Music",
@@ -49,7 +49,7 @@
         "iOS"
       ],
       "appStoreUrl": "https://apps.apple.com/us/app/flickpot/id6766531373",
-      "version": "2.2.0"
+      "version": "2.3.0"
     },
     {
       "name": "Flyleaf Notes",
@@ -76,7 +76,7 @@
         "iOS"
       ],
       "appStoreUrl": "https://apps.apple.com/us/app/checkmate-academy/id6760925352",
-      "version": "1.2.1"
+      "version": "1.3"
     },
     {
       "name": "Feedloom",
@@ -98,21 +98,23 @@
     },
     {
       "name": "Wearover: Restyle Your Outfit",
-      "pitch": "changes what you are wearing in your own photo and keeps your face exactly as photographed; it replaced Best Face Forward.",
+      "pitch": "changes what you are wearing in your own photo on iPhone, Mac and Apple Vision Pro, with Photo Studio edits and Image Playground redraws you review before keeping; it replaced Best Face Forward.",
       "platforms": [
-        "iOS"
+        "iOS",
+        "macOS",
+        "visionOS"
       ],
       "appStoreUrl": "https://apps.apple.com/us/app/wearover-restyle-your-outfit/id6766553501",
-      "version": "3.0.9"
+      "version": "3.0.11"
     },
     {
       "name": "Breakline Surf",
-      "pitch": "reads body position in your sports, dance and gym photos and clips on device, with tripod ball paths, robot replay and on-device meal planning.",
+      "pitch": "reads body position in your sports, dance and gym photos and clips on device, with tripod ball paths, robot replay, on-device meal planning and a Swiggy dish lookup.",
       "platforms": [
         "iOS"
       ],
       "appStoreUrl": "https://apps.apple.com/us/app/breakline-surf/id6785873182",
-      "version": "1.7"
+      "version": "1.10"
     },
     {
       "name": "DocPolish",

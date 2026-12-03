@@ -32,7 +32,7 @@
     "platforms": [
       "iOS"
     ],
-    "version": "1.7.1"
+    "version": "1.7.2"
   },
   {
     "name": "EchoHunt Music",
@@ -83,7 +83,7 @@
     "platforms": [
       "iOS"
     ],
-    "version": "2.2.0"
+    "version": "2.3.0"
   },
   {
     "name": "Flyleaf Notes",
@@ -131,7 +131,7 @@
     "platforms": [
       "iOS"
     ],
-    "version": "1.2.1"
+    "version": "1.3"
   },
   {
     "name": "Feedloom",
@@ -168,7 +168,7 @@
   {
     "name": "Wearover: Restyle Your Outfit",
     "slug": "best-face-forward",
-    "description": "changes what you are wearing in your own photo and keeps your face exactly as photographed; it replaced Best Face Forward.",
+    "description": "changes what you are wearing in your own photo on iPhone, Mac and Apple Vision Pro, with Photo Studio edits and Image Playground redraws you review before keeping; it replaced Best Face Forward.",
     "status": "live",
     "href": "https://apps.apple.com/us/app/wearover-restyle-your-outfit/id6766553501",
     "icon": "/app-icons/best-face-forward.jpg",
@@ -178,14 +178,16 @@
       "on-device"
     ],
     "platforms": [
-      "iOS"
+      "iOS",
+      "macOS",
+      "visionOS"
     ],
-    "version": "3.0.9"
+    "version": "3.0.11"
   },
   {
     "name": "Breakline Surf",
     "slug": "breakline-surf",
-    "description": "reads body position in your sports, dance and gym photos and clips on device, with tripod ball paths, robot replay and on-device meal planning.",
+    "description": "reads body position in your sports, dance and gym photos and clips on device, with tripod ball paths, robot replay, on-device meal planning and a Swiggy dish lookup.",
     "status": "live",
     "href": "https://apps.apple.com/us/app/breakline-surf/id6785873182",
     "icon": "/app-icons/breakline-surf.jpg",
@@ -198,7 +200,7 @@
     "platforms": [
       "iOS"
     ],
-    "version": "1.7"
+    "version": "1.10"
   },
   {
     "name": "DocPolish",
