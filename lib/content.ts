@@ -25,6 +25,7 @@ export const navItems: NavItem[] = [
   { href: "/work/", label: "work" },
   { href: "/showcase/", label: "showcase" },
   { href: "/apps/", label: "apps" },
+  { href: "/catalogs/", label: "catalogs" },
   { href: "/photos/", label: "photos" },
   { href: "/notes/", label: "notes" },
   { href: "/reviews/", label: "reviews" },

@@ -1,0 +1,661 @@
+{
+  "catalogs": [
+    {
+      "slug": "cli",
+      "title": "Command-line tools",
+      "summary": "The command-line tools I built for my own app and agent work, and the ones from other people that I use every day.",
+      "note": "“Built” means I wrote it; “uses” means someone else did. A repository link appears only where the repository is public.",
+      "entries": [
+        {
+          "name": "glint",
+          "kind": "built · Swift",
+          "status": "private repository",
+          "description": "Read-only market research for Indian stocks, options and crypto: ask a plain-English question, or run one subcommand for one reading. It shows readings and places nothing."
+        },
+        {
+          "name": "glint-mcp",
+          "kind": "built · MCP server",
+          "status": "private repository",
+          "description": "Gives coding agents Glint's market readings (equities, options, crypto) as tools. Read-only research and screening."
+        },
+        {
+          "name": "buildslot",
+          "kind": "built · shell",
+          "status": "no repository",
+          "description": "Makes parallel agent sessions take turns through a few build slots at background priority, instead of every session compiling at once."
+        },
+        {
+          "name": "cap",
+          "kind": "built · shell",
+          "status": "no repository",
+          "description": "One-glance, machine-readable model capacity and pace across AI providers, built on CodexBar."
+        },
+        {
+          "name": "threadmark",
+          "kind": "built · Swift, CLI and MCP",
+          "status": "private repository",
+          "description": "Gathers bounded public evidence from GitHub, Hacker News, Reddit, Bluesky and the web about a person, link, repository or thread."
+        },
+        {
+          "name": "skillvault",
+          "kind": "built · Rust",
+          "status": "public",
+          "description": "Syncs and health-checks agent skills across Claude Code, Codex, Cursor and Windsurf, in one small binary.",
+          "links": [
+            {
+              "href": "https://github.com/anupamchugh/skillvault",
+              "label": "repository"
+            }
+          ]
+        },
+        {
+          "name": "session-sage (lem)",
+          "kind": "built · Rust",
+          "status": "public",
+          "description": "Session memory for AI coding agents: confidence-scored insights on top of CASS session search.",
+          "links": [
+            {
+              "href": "https://github.com/anupamchugh/session-sage",
+              "label": "repository"
+            }
+          ]
+        },
+        {
+          "name": "claw-gauntlet",
+          "kind": "built · Python",
+          "status": "public",
+          "description": "Evidence-backed capability checks and safe handoffs for agent systems.",
+          "links": [
+            {
+              "href": "https://github.com/anupamchugh/claw-gauntlet",
+              "label": "repository"
+            }
+          ]
+        },
+        {
+          "name": "simlanes",
+          "kind": "built",
+          "status": "public",
+          "description": "Clean simulator lanes for testing several Apple apps side by side.",
+          "links": [
+            {
+              "href": "https://github.com/anupamchugh/simlanes",
+              "label": "repository"
+            }
+          ]
+        },
+        {
+          "name": "asc-mcp",
+          "kind": "built · MCP server",
+          "status": "public",
+          "description": "The write side of App Store Connect for agents: metadata, screenshots, age rating, pricing and review submission.",
+          "links": [
+            {
+              "href": "https://github.com/anupamchugh/asc-mcp",
+              "label": "repository"
+            }
+          ]
+        },
+        {
+          "name": "declutter",
+          "kind": "built",
+          "status": "public",
+          "description": "Finds workspace bloat and writes a .claudeignore for Claude Code.",
+          "links": [
+            {
+              "href": "https://github.com/anupamchugh/declutter",
+              "label": "repository"
+            }
+          ]
+        },
+        {
+          "name": "asc",
+          "kind": "uses · by Rork",
+          "status": "public",
+          "description": "A fast, scriptable CLI for the App Store Connect API: builds, TestFlight, metadata and submissions. My release scripts run on it.",
+          "links": [
+            {
+              "href": "https://github.com/rorkai/App-Store-Connect-CLI",
+              "label": "repository"
+            }
+          ]
+        },
+        {
+          "name": "simlock",
+          "kind": "uses · by Callstack",
+          "status": "public",
+          "description": "Leases iOS simulators and Android emulators so parallel coding agents stop fighting over the same device.",
+          "links": [
+            {
+              "href": "https://github.com/callstackincubator/simlock",
+              "label": "repository"
+            }
+          ]
+        },
+        {
+          "name": "deja (deja-vu)",
+          "kind": "uses · by vshulcz",
+          "status": "public",
+          "description": "Searches past Claude Code, Codex and Cursor sessions on this machine as agent memory. I keep a fork and have sent changes.",
+          "links": [
+            {
+              "href": "https://github.com/vshulcz/deja-vu",
+              "label": "repository"
+            }
+          ]
+        },
+        {
+          "name": "iphone-use",
+          "kind": "uses · by leeguooooo",
+          "status": "public",
+          "description": "Lets agents drive a real iPhone: read the screen, tap, type and replay saved flows.",
+          "links": [
+            {
+              "href": "https://github.com/leeguooooo/iphone-use",
+              "label": "repository"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "agents",
+      "title": "Agents and MCP servers",
+      "summary": "The agents and MCP servers in my apps and tools: what each one does and which app it lives in.",
+      "note": "One rule runs through all of them: the model proposes and words things, code checks every number, and a person confirms anything that changes. None of these places a real trade.",
+      "entries": [
+        {
+          "name": "Glint MCP server",
+          "where": "Glint",
+          "kind": "MCP server",
+          "description": "Gives coding agents Glint's market readings in toolsets a client loads one at a time: market, screens, options, indicators, alerts, company research and reviews. It places nothing by itself; anything that would change an account asks the owner first and is off by default."
+        },
+        {
+          "name": "Glint trading team",
+          "where": "Glint · Claude Code plugin",
+          "kind": "12 agents",
+          "description": "Indicator, flow, options and news analysts feed a bull and bear debate. A risk manager is the only role that sizes, through one planning tool; a portfolio manager returns Buy, Hold or Sell and may file a paper proposal. Orders stay locked."
+        },
+        {
+          "name": "Glint MCP role profiles",
+          "where": "Glint",
+          "kind": "MCP profiles",
+          "description": "Scout, lens, replay, ledger and guard profiles narrow which tools one agent connection gets."
+        },
+        {
+          "name": "Glint on-device agent",
+          "where": "Glint",
+          "kind": "Foundation Models agent",
+          "description": "Answers from Siri and the CLI with role-specific tools, at most five per request, and its replies are held to what the tools returned."
+        },
+        {
+          "name": "Glint fleet planner",
+          "where": "Glint",
+          "kind": "planner",
+          "description": "Hands a question to at most three read-only specialist turns. It never gets credentials or write tools."
+        },
+        {
+          "name": "Ticknote team desk",
+          "where": "Ticknote",
+          "kind": "Foundation Models agents",
+          "description": "Two model “commentators”, each with one read-only tool, and a code “umpire” that checks their numbers, for one NSE symbol."
+        },
+        {
+          "name": "AlcorAgents",
+          "where": "AlcorKit",
+          "kind": "Swift package",
+          "description": "Typed agent plans of model, code and ask steps, where the model never picks the next step; read-only reader roles that stay on device; and proposals applied only when the person taps."
+        },
+        {
+          "name": "Alcor agent ledger",
+          "where": "AlcorKit",
+          "kind": "scoreboard",
+          "description": "An internal points table per agent and prompt version. Points come only from checks code makes: a passed check, an accepted proposal or a correct refusal earns points; a failed check or an error costs them."
+        },
+        {
+          "name": "@AlcorTool macro",
+          "where": "AlcorKit",
+          "kind": "Swift macro",
+          "description": "Write one struct and get a Foundation Models tool, a matching App Intent and an MCP tool."
+        },
+        {
+          "name": "DocPolish MCP",
+          "where": "DocPolish",
+          "kind": "MCP server",
+          "description": "Lets agents polish a document, recognise its text, extract fields and ask questions about it."
+        },
+        {
+          "name": "DocPolish résumé agent",
+          "where": "DocPolish",
+          "kind": "Foundation Models agent",
+          "description": "A model planner proposes an edit plan, a code “skeptic” gates it, and the person taps Run."
+        },
+        {
+          "name": "Breakline MCP",
+          "where": "Breakline Surf",
+          "kind": "MCP server",
+          "description": "Move tools (list, show, time series, joint series, step explanations) and a move card; every number comes from the on-device video analysis."
+        },
+        {
+          "name": "Wearover MCP",
+          "where": "Wearover",
+          "kind": "MCP server",
+          "description": "Lets Mac agents pick a photo, segment the person, try on, generate a piece and describe a look, under a content policy."
+        },
+        {
+          "name": "Feedloom MCP",
+          "where": "Feedloom",
+          "kind": "MCP server",
+          "description": "A read-only server over Feedloom's feeds.",
+          "status": "in progress, not merged"
+        }
+      ]
+    },
+    {
+      "slug": "intelligence",
+      "title": "On-device intelligence",
+      "summary": "Apple Intelligence, Foundation Models, Vision and Core ML features across my apps, all running on the device.",
+      "note": "The same rule in every app: the model words things and fills typed forms, and code checks what it says against tool results, the document or the photo before anything is shown or kept.",
+      "entries": [
+        {
+          "name": "Glint",
+          "where": "Glint",
+          "kind": "Foundation Models · tools · @Generable · App Intents",
+          "description": "Ask about markets and every number comes from a tool (option chain, what-if, review, charts). Plain-English screen requests become a typed screen plan that code checks before it runs, and strategy forms fill from your own words. Read-only: it shows readings and places nothing."
+        },
+        {
+          "name": "Ticknote",
+          "where": "Ticknote",
+          "kind": "Foundation Models · tools · @Generable",
+          "description": "Desk Ask turns each tool call into a card and shows the model's words only when every number appears in a tool output. Option screens from plain English, and a money chat that suggests next steps from a closed list."
+        },
+        {
+          "name": "Feedloom",
+          "where": "Feedloom",
+          "kind": "Foundation Models · tools · @Generable · Vision hand pose",
+          "description": "Auto-tags new saves and suggests collections; “Ask your feed” chats over saved items; repository briefs and code-change explainers checked against the README or diff; opt-in thumbs-up and thumbs-down gestures while reading."
+        },
+        {
+          "name": "DocPolish",
+          "where": "DocPolish",
+          "kind": "Vision · Foundation Models",
+          "description": "Finds and flattens page edges, reads statement tables and ID machine-readable zones on device, plans résumé edits behind a code check, and matches a job posting's requirements to your lines."
+        },
+        {
+          "name": "Folio",
+          "where": "Folio",
+          "kind": "Foundation Models · Vision · App Intents · Image Playground",
+          "description": "Reads text, labels, faces and barcodes in a picture and writes a caption checked against them; routes a picture to the right app from Siri or Shortcuts; a library brainstorm chat with search tools."
+        },
+        {
+          "name": "Trayce",
+          "where": "Trayce",
+          "kind": "Vision · Foundation Models · tools",
+          "description": "Reads boarding passes and bookings from PDFs and screenshots, where a pattern reader is the umpire and the model handles only unknown layouts; cuts each item out of a packing photo and reads mAh, Wh and ml; answers questions about your trip and carry rules."
+        },
+        {
+          "name": "Rifflet",
+          "where": "Rifflet",
+          "kind": "Foundation Models · tools · Core ML",
+          "description": "A coach chat with chord, shortcut and tempo tools; a headline and tip for each take, worded from facts the rules already judged; audio-to-notes transcription and text-to-audio with Core ML models."
+        },
+        {
+          "name": "EchoHunt Music",
+          "where": "EchoHunt Music",
+          "kind": "Foundation Models · tools · Vision · Core ML",
+          "description": "A curator chat with read-only catalog search and mood refinement that never changes your library; vibe notes for songs code already ranked; picture or clip to search words, confirmed by a MusicKit search."
+        },
+        {
+          "name": "Breakline Surf",
+          "where": "Breakline Surf",
+          "kind": "Vision 2D and 3D body pose · tools · Image Playground",
+          "description": "Reads body joints in every frame of a clip; a movement coach and spoken replay narrator word what code measured; a meals assistant that reads plans, plates and menus; a “share my day” card."
+        },
+        {
+          "name": "Wearover",
+          "where": "Wearover",
+          "kind": "Vision · Image Playground · Foundation Models",
+          "description": "Masks person, garment, hair and face, then redraws the outfit with Image Playground and keeps the face as photographed; a closet scanner that skips blurry shots and duplicates; a stylist that describes the current outfit; picks the clearest face frame from a Live Photo."
+        }
+      ]
+    },
+    {
+      "slug": "mockups",
+      "title": "Mockups and screens",
+      "summary": "Screens, renders and design mockups from the apps, already published in the showcase. Each one says what it is: a simulator capture, an Xcode preview or a design mockup.",
+      "note": "Every image here is a small WebP from the showcase, with its source and date recorded in the repository. Sample data is labelled as sample data, and unmerged builds say so.",
+      "entries": [
+        {
+          "name": "Glint watchlist",
+          "kind": "simulator capture",
+          "where": "Glint",
+          "status": "signed out, public Binance prices",
+          "description": "The watchlist on an iPhone Duo simulator, signed out, with public crypto prices.",
+          "image": {
+            "src": "/showcase/img/glint-live-watchlist.webp",
+            "alt": "Glint watchlist on an iPhone simulator, signed out",
+            "width": 688,
+            "height": 1000
+          }
+        },
+        {
+          "name": "Glint Ask",
+          "kind": "simulator capture",
+          "where": "Glint",
+          "status": "branch, not merged",
+          "description": "An answer from the on-device model, built from public prices. Read-only: Glint shows readings and places nothing.",
+          "image": {
+            "src": "/showcase/img/glint-ask-answer.webp",
+            "alt": "Glint Ask answering a question with the on-device model",
+            "width": 688,
+            "height": 1000
+          }
+        },
+        {
+          "name": "Glint market overview",
+          "kind": "render",
+          "where": "Glint",
+          "status": "sample data",
+          "description": "A rendered market overview with a fixed sample walk, labelled as sample data in the picture.",
+          "image": {
+            "src": "/showcase/img/glint-1.webp",
+            "alt": "Rendered Glint market overview with sample data",
+            "width": 756,
+            "height": 1100
+          }
+        },
+        {
+          "name": "Rifflet Make",
+          "kind": "simulator capture",
+          "where": "Rifflet",
+          "status": "shipped app",
+          "description": "Turn a short idea into a riff, dark mode.",
+          "image": {
+            "src": "/showcase/img/rifflet-make-dark.webp",
+            "alt": "Rifflet Make screen in dark mode",
+            "width": 506,
+            "height": 1100
+          }
+        },
+        {
+          "name": "EchoHunt chat",
+          "kind": "simulator capture",
+          "where": "EchoHunt Music",
+          "status": "shipped app",
+          "description": "Ask for songs for a mood and refine the suggestions in conversation.",
+          "image": {
+            "src": "/showcase/img/echohunt-chat.webp",
+            "alt": "EchoHunt Music chat suggesting songs",
+            "width": 506,
+            "height": 1100
+          }
+        },
+        {
+          "name": "Feedloom library",
+          "kind": "simulator capture",
+          "where": "Feedloom",
+          "status": "shipped app",
+          "description": "The reading library in the default skin, with sample bookmarks.",
+          "image": {
+            "src": "/showcase/img/feedloom-library.webp",
+            "alt": "Feedloom library in dark mode with sample bookmarks",
+            "width": 506,
+            "height": 1100
+          }
+        },
+        {
+          "name": "Feedloom comic skin",
+          "kind": "simulator capture",
+          "where": "Feedloom",
+          "status": "next version",
+          "description": "The same library in the comic skin, from the 1.3 skins work.",
+          "image": {
+            "src": "/showcase/img/feedloom-comic-library.webp",
+            "alt": "Feedloom library in the comic skin",
+            "width": 506,
+            "height": 1100
+          }
+        },
+        {
+          "name": "DocPolish change card",
+          "kind": "Xcode preview",
+          "where": "DocPolish",
+          "status": "synthetic text",
+          "description": "A proposed and an applied PDF change, from the card's SwiftUI preview.",
+          "image": {
+            "src": "/showcase/img/docpolish-review-light.webp",
+            "alt": "DocPolish change card showing a proposed and an applied edit",
+            "width": 650,
+            "height": 500
+          }
+        },
+        {
+          "name": "Breakline pose overlay",
+          "kind": "simulator capture",
+          "where": "Breakline Surf",
+          "status": "sample session",
+          "description": "Body pose read on device at the moment of contact, drawn over the frame.",
+          "image": {
+            "src": "/showcase/img/breakline-pose-overlay.webp",
+            "alt": "Breakline pose overlay on a sample session",
+            "width": 688,
+            "height": 1000
+          }
+        },
+        {
+          "name": "Breakline robot replay",
+          "kind": "app screenshot",
+          "where": "Breakline Surf",
+          "description": "A dance clip replayed by a robot figure from the poses read on device.",
+          "image": {
+            "src": "/showcase/img/breakline-robot-dance.webp",
+            "alt": "Breakline robot dance replay",
+            "width": 460,
+            "height": 1000
+          }
+        },
+        {
+          "name": "Trayce trip",
+          "kind": "app screenshot",
+          "where": "Trayce",
+          "status": "sample trip",
+          "description": "Trip today: the latest copy of each booking, with a warning that the date, departure and gate changed and the older copy is stale.",
+          "image": {
+            "src": "/showcase/img/trayce-trip.webp",
+            "alt": "Trayce trip screen",
+            "width": 506,
+            "height": 1100
+          }
+        },
+        {
+          "name": "Trayce pack check",
+          "kind": "app screenshot",
+          "where": "Trayce",
+          "status": "sample photo",
+          "description": "Pack check: Vision finds a laptop, power bank and liquid in a photo, and each gets its tray or cabin rule, on device.",
+          "image": {
+            "src": "/showcase/img/trayce-pack.webp",
+            "alt": "Trayce packing list",
+            "width": 506,
+            "height": 1100
+          }
+        },
+        {
+          "name": "Wearover Lens",
+          "kind": "design mockup",
+          "where": "Wearover",
+          "status": "not an app screen",
+          "description": "The HTML design mockup of the Lens release: Capture, Adjust, Result and Draw. The sample photo is replaced with a plain backdrop.",
+          "image": {
+            "src": "/showcase/img/wearover-lens-mockup.webp",
+            "alt": "Design mockup of the Wearover Lens release",
+            "width": 2017,
+            "height": 700
+          }
+        },
+        {
+          "name": "Pinprint map",
+          "kind": "simulator capture",
+          "where": "Pinprint",
+          "status": "sample trip",
+          "description": "Saved places of the bundled sample trip on Apple Maps.",
+          "image": {
+            "src": "/showcase/img/pinprint-map.webp",
+            "alt": "Pinprint map with sample trip pins",
+            "width": 688,
+            "height": 1000
+          }
+        },
+        {
+          "name": "Orbits tools sheet",
+          "kind": "simulator capture",
+          "where": "Orbits",
+          "status": "in development",
+          "description": "The tools the on-device model may use for a plan, each one switchable.",
+          "image": {
+            "src": "/showcase/img/orbits-g-tools-on.webp",
+            "alt": "Orbits tools sheet with all tools on",
+            "width": 414,
+            "height": 900
+          }
+        },
+        {
+          "name": "Quorion storyteller",
+          "kind": "render",
+          "where": "Quorion Table",
+          "description": "The storyteller console for a social deduction night.",
+          "image": {
+            "src": "/showcase/img/preview-quorion-storyteller.webp",
+            "alt": "Quorion Table storyteller console",
+            "width": 756,
+            "height": 1100
+          }
+        }
+      ]
+    },
+    {
+      "slug": "videos",
+      "title": "Video assets",
+      "summary": "Demo recordings of the apps and the TradeShot website. Each clip says what was recorded and what it is not.",
+      "note": "The five TradeShot clips replay recorded NSE sessions on the site running locally, signed out, with no account. They show market readings, not trading, and no order is placed. Only the poster frames are here; where the clips will be hosted is still to be decided.",
+      "entries": [
+        {
+          "name": "Screener presets",
+          "kind": "TradeShot website demo",
+          "where": "TradeShot site, run locally",
+          "status": "33 s · recorded 5 Dec 2026 · not published yet",
+          "label": "Recorded session, not live",
+          "description": "One click turns a starter preset (RRS leaders, Volume spike, Wide range…) into a screen across all 218 F&O stocks.",
+          "image": {
+            "src": "/catalogs/videos/01-screener-presets.webp",
+            "alt": "TradeShot screener with the 'Strong, busy and moving' preset, labelled Recorded session, not live",
+            "width": 960,
+            "height": 540
+          }
+        },
+        {
+          "name": "Options",
+          "kind": "TradeShot website demo",
+          "where": "TradeShot site, run locally",
+          "status": "34 s · recorded 5 Dec 2026 · not published yet",
+          "label": "Recorded session, not live",
+          "description": "NIFTY option chain with OI, the ATM call's 5-minute chart with its indicators, and the nearest options for every F&O stock.",
+          "image": {
+            "src": "/catalogs/videos/02-options.webp",
+            "alt": "TradeShot NIFTY option chain, labelled Recorded session, not live",
+            "width": 960,
+            "height": 540
+          }
+        },
+        {
+          "name": "Timeframe toggle",
+          "kind": "TradeShot website demo",
+          "where": "TradeShot site, run locally",
+          "status": "36 s · recorded 5 Dec 2026 · not published yet",
+          "label": "Recorded session, not live",
+          "description": "The same screen on 5-minute, daily and 15-minute bars: switch the time window and the matches change.",
+          "image": {
+            "src": "/catalogs/videos/03-timeframe-toggle.webp",
+            "alt": "TradeShot screener on 5-minute bars, labelled Recorded session, not live",
+            "width": 960,
+            "height": 540
+          }
+        },
+        {
+          "name": "Galaxy and heatmap",
+          "kind": "TradeShot website demo",
+          "where": "TradeShot site, run locally",
+          "status": "35 s · recorded 5 Dec 2026 · not published yet",
+          "label": "Recorded session, not live",
+          "description": "Every F&O stock placed by its strength against NIFTY 50, then the heatmap coloured by strength, volume and day move.",
+          "image": {
+            "src": "/catalogs/videos/04-galaxy-heatmap.webp",
+            "alt": "TradeShot galaxy of F&O stocks against NIFTY 50, labelled Recorded session, not live",
+            "width": 960,
+            "height": 540
+          }
+        },
+        {
+          "name": "Backtest",
+          "kind": "TradeShot website demo",
+          "where": "TradeShot site, run locally",
+          "status": "38 s · recorded 5 Dec 2026 · not published yet",
+          "label": "Recorded session, not live",
+          "description": "Write a plan (RELIANCE long, enter on 5m close above VWAP, ATR stop and target) and see every trade after estimated charges. Past results on stored candles, not a prediction; nothing is traded.",
+          "image": {
+            "src": "/catalogs/videos/05-backtest.webp",
+            "alt": "TradeShot backtest plan form, labelled Recorded session, not live",
+            "width": 960,
+            "height": 540
+          }
+        },
+        {
+          "name": "Wearover: a Diwali look",
+          "kind": "iPhone recording",
+          "where": "Wearover",
+          "status": "published in the showcase",
+          "description": "A request becomes a redrawn outfit, and the face stays as photographed.",
+          "image": {
+            "src": "/showcase/media/diwali-redraw.jpg",
+            "alt": "Wearover redrawing an outfit for Diwali",
+            "width": 602,
+            "height": 1310
+          },
+          "links": [
+            {
+              "href": "/showcase/media/wearover-diwali-short.mp4",
+              "label": "short clip"
+            },
+            {
+              "href": "/showcase/media/wearover-diwali-demo.mp4",
+              "label": "full recording"
+            }
+          ]
+        },
+        {
+          "name": "Traceshot: a public HN trace",
+          "kind": "iPhone simulator recording",
+          "where": "Traceshot",
+          "status": "12 Nov 2026 · replay built from public pages",
+          "description": "A Hacker News story goes in; its GitHub repository, demo page and linked repositories come out as a web, each strand marked by how sure it is.",
+          "image": {
+            "src": "/showcase/media/traceshot-poster.jpg",
+            "alt": "Traceshot web around a Hacker News story",
+            "width": 540,
+            "height": 1174
+          },
+          "links": [
+            {
+              "href": "/showcase/media/traceshot-kitten-hn-trace.mp4",
+              "label": "watch (1.1 MB)"
+            },
+            {
+              "href": "/posts/traceshot-a-replay-of-a-public-hn-thread/",
+              "label": "the post"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
