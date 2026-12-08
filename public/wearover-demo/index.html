@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WearOver 4.0 — Interactive iOS 26 Liquid Glass Demo</title>
+  <style>
+    :root {
+      --bg: #07080a;
+      --phone: #0d0f12;
+      --surface: #14171d;
+      --surface-2: #1c2029;
+      --line: rgba(255, 255, 255, 0.12);
+      --ink: #f4f6fa;
+      --muted: #98a2b3;
+      --accent: #c8f25a;
+      --on-accent: #0b0d0e;
+      --cyan: #38bdf8;
+      --crimson: #d92638;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 10%, #1a2130 0%, #07080a 60%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      gap: 18px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .badge {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.04em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .badge strong { color: var(--accent); }
+    .phone-frame {
+      width: 394px;
+      max-width: 100%;
+      height: 820px;
+      border-radius: 52px;
+      background: var(--phone);
+      border: 2px solid rgba(255,255,255,0.18);
+      box-shadow: 0 36px 90px rgba(0,0,0,0.75), inset 0 0 0 5px #050608;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .dynamic-island {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 30px;
+      border-radius: 20px;
+      background: #000;
+      z-index: 40;
+    }
+    .ios-header {
+      position: relative;
+      z-index: 30;
+      padding: 54px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(7,8,10,0.92) 0%, rgba(7,8,10,0.0) 100%);
+    }
+    .seg {
+      display: inline-flex;
+      background: rgba(20, 23, 29, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: rgba(20,23,29,0.82);
+      color: var(--ink);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .view { display: none; flex: 1; position: relative; overflow: hidden; }
+    .view.active { display: flex; flex-direction: column; }
+
+    /* CANVAS VIEW */
+    .stage {
+      position: relative;
+      flex: 1;
+      margin: 0 12px;
+      border-radius: 30px;
+      overflow: hidden;
+      background: #080a0d;
+      border: 1px solid var(--line);
+    }
+    .stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.25s ease;
+    }
+    .contour {
+      position: absolute;
+      border-radius: 22px;
+      border: 2px dashed var(--accent);
+      box-shadow: 0 0 22px rgba(200, 242, 90, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .contour.cyan {
+      border-color: var(--cyan);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
+    }
+    .contour.on { opacity: 1; }
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(13, 15, 18, 0.78);
+      backdrop-filter: blur(12px);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .pin.selected {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+    }
+    .pin.cyan.selected {
+      background: var(--cyan);
+      color: #06131c;
+      border-color: var(--cyan);
+    }
+    .dock {
+      padding: 10px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: linear-gradient(0deg, #0b0d10 75%, rgba(11,13,16,0) 100%);
+    }
+    .confirm-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 12px;
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+    }
+    .confirm-pill.show { display: flex; }
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chip {
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 8px 6px 14px;
+    }
+    .composer input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+    .send-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 9 LOOKS / WEARHOUSE VIEW */
+    .nine-wrap {
+      padding: 8px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .nine-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tile {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--line);
+      cursor: pointer;
+      background: var(--surface);
+    }
+    .tile.selected { border-color: var(--accent); }
+    .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tile span {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.68);
+      color: #fff;
+    }
+    .quick-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* AGENT PENCILKIT VIEW */
+    .sketch-wrap {
+      padding: 12px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .sketch-card {
+      width: 340px;
+      height: 340px;
+      border-radius: 26px;
+      background: #14171d;
+      border: 1.5px solid rgba(200,242,90,0.45);
+      box-shadow: 0 0 28px rgba(200,242,90,0.16);
+      position: relative;
+      overflow: hidden;
+    }
+    .phase-pill {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.72);
+      color: var(--accent);
+    }
+    .status-line {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="badge"><strong>WearOver 4.0</strong> · Interactive iOS 26 Liquid Glass Web Demo (Product Hunt / Website Ready)</span>
+    <span class="badge"><a href="./macos.html" style="color:#c8f25a;text-decoration:none;">Switch to macOS 4.0 Studio →</a></span>
+  </div>
+
+  <div class="phone-frame">
+    <div class="dynamic-island"></div>
+
+    <div class="ios-header">
+      <div class="seg">
+        <button id="tab-canvas" class="active" onclick="showTab('canvas')">Canvas</button>
+        <button id="tab-nine" onclick="showTab('nine')">9 Looks</button>
+        <button id="tab-sketch" onclick="showTab('sketch')">Stylo</button>
+      </div>
+      <button class="icon-btn" title="Save to Wearhouse" onclick="saveCurrentLook()">✦</button>
+    </div>
+
+    <!-- 1. FULL-BLEED CANVAS -->
+    <div id="view-canvas" class="view active">
+      <div class="stage">
+        <img id="main-photo" src="./photos/gallery-hoodie-street.jpg" alt="WearOver 4.0 iOS Canvas portrait" />
+        <div id="contour-hair" class="contour cyan" style="left:30%;top:11%;width:40%;height:19%;"></div>
+        <div id="contour-top" class="contour on" style="left:20%;top:31%;width:60%;height:39%;"></div>
+
+        <button id="pin-hair" class="pin cyan" style="left:54%;top:20%;" onclick="toggleMention('hair')">+ @hair</button>
+        <button id="pin-face" class="pin cyan" style="left:44%;top:30%;" onclick="toggleMention('face')">+ @face</button>
+        <button id="pin-top" class="pin selected" style="left:48%;top:49%;" onclick="toggleMention('top')">✓ @top</button>
+        <button id="pin-hand" class="pin" style="left:70%;top:66%;" onclick="toggleMention('hand')">+ @hand</button>
+      </div>
+
+      <div class="dock">
+        <button id="confirm-pill" class="confirm-pill" onclick="runPrompt()">
+          <span>Includes @face/@hair · Confirm &amp; Run</span>
+          <span>→</span>
+        </button>
+        <div class="chips">
+          <button class="chip" onclick="applyChip('Cyber leather jacket')">Cyber leather jacket</button>
+          <button class="chip" onclick="applyChip('Charcoal trench')">Charcoal trench</button>
+          <button class="chip" onclick="applyChip('Olive techwear shell')">Olive techwear shell</button>
+          <button class="chip" onclick="applyChip('Fine-line hand tattoo')">Fine-line hand tattoo</button>
+        </div>
+        <div class="composer">
+          <input id="prompt-input" value="@top Cyber leather jacket" />
+          <button class="send-btn" onclick="runPrompt()">↑</button>
+        </div>
+        <div id="canvas-status" class="status-line">Tap @hair or @face to trigger inline confirmation · Hold photo to peek Original</div>
+      </div>
+    </div>
+
+    <!-- 2. 9 LOOKS / WEARHOUSE -->
+    <div id="view-nine" class="view">
+      <div class="nine-wrap">
+        <div class="quick-row">
+          <span class="badge"><strong>Wearhouse</strong> · 9 Real Portraits + Saved Looks</span>
+        </div>
+        <div id="nine-grid" class="nine-grid"></div>
+        <div id="wearhouse-status" class="status-line">Tap any portrait to load it live onto the WearOver 4.0 Canvas.</div>
+      </div>
+    </div>
+
+    <!-- 3. AGENT PENCILKIT (BÉZIER + PHASE/KEYFRAME) -->
+    <div id="view-sketch" class="view">
+      <div class="sketch-wrap">
+        <div class="badge">STYLO · <strong>BÉZIER + PHASE + KEYFRAME</strong></div>
+        <div class="sketch-card">
+          <canvas id="pk-canvas" width="340" height="340"></canvas>
+          <div id="phase-pill" class="phase-pill">TRACING BÉZIER · 0/30 PKStrokes</div>
+        </div>
+        <div class="quick-row">
+          <button class="chip" onclick="replaySketch('hero')">Hero Suit (Bézier Web)</button>
+          <button class="chip" onclick="replaySketch('circle')">Plain Colour Circle</button>
+        </div>
+        <div class="status-line">Live stroke-by-stroke Cubic Bézier + PencilKit B-spline simulation matching iOS AgentPencilKitStudioSheet.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const portraits = [
+      { title: "Street Hoodie", file: "gallery-hoodie-street.jpg" },
+      { title: "Knit Long Hair", file: "gallery-knit-long-hair.jpg" },
+      { title: "Stripes Full", file: "gallery-stripes-full-body.jpg" },
+      { title: "Studio Tee", file: "gallery-tee-man.jpg" },
+      { title: "Evening Dress", file: "gallery-dress.jpg" },
+      { title: "Printed Tee", file: "gallery-printed-tee.jpg" },
+      { title: "Hoodie Beard", file: "gallery-hoodie-beard.jpg" },
+      { title: "Outdoor Stripes", file: "gallery-stripes-outdoor.jpg" },
+      { title: "White Tee", file: "pexels-7597494-man-white-tee.jpg" }
+    ];
+
+    const selected = new Set(["top"]);
+    let currentFilter = "none";
+
+    function showTab(name) {
+      ["canvas", "nine", "sketch"].forEach(k => {
+        document.getElementById("view-" + k).classList.toggle("active", k === name);
+        document.getElementById("tab-" + k).classList.toggle("active", k === name);
+      });
+      if (name === "sketch") replaySketch("hero");
+    }
+
+    function toggleMention(m) {
+      if (selected.has(m)) selected.delete(m); else selected.add(m);
+      ["hair", "face", "top", "hand"].forEach(k => {
+        const el = document.getElementById("pin-" + k);
+        const on = selected.has(k);
+        el.classList.toggle("selected", on);
+        el.textContent = (on ? "✓ @" : "+ @") + k;
+      });
+      document.getElementById("contour-hair").classList.toggle("on", selected.has("hair"));
+      document.getElementById("contour-top").classList.toggle("on", selected.has("top"));
+      const needsConfirm = selected.has("hair") || selected.has("face");
+      document.getElementById("confirm-pill").classList.toggle("show", needsConfirm);
+      const tags = Array.from(selected).map(x => "@" + x).join(" ");
+      document.getElementById("prompt-input").value = (tags ? tags + " " : "") + "Cyber leather jacket";
+    }
+
+    function applyChip(text) {
+      const tags = Array.from(selected).map(x => "@" + x).join(" ");
+      document.getElementById("prompt-input").value = (tags ? tags + " " : "") + text;
+      runPrompt();
+    }
+
+    function runPrompt() {
+      const img = document.getElementById("main-photo");
+      currentFilter = currentFilter === "none" ? "contrast(1.12) saturate(1.18)" : "none";
+      img.style.filter = currentFilter;
+      document.getElementById("canvas-status").textContent = "Applied on-device preview: " + document.getElementById("prompt-input").value;
+    }
+
+    function saveCurrentLook() {
+      document.getElementById("canvas-status").textContent = "Saved current look to Wearhouse (SwiftData SavedLook).";
+    }
+
+    function buildNineGrid() {
+      const grid = document.getElementById("nine-grid");
+      portraits.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.className = "tile" + (idx === 0 ? " selected" : "");
+        div.innerHTML = `<img src="./photos/${p.file}" alt="${p.title}" /><span>${p.title}</span>`;
+        div.onclick = () => {
+          document.querySelectorAll(".tile").forEach(t => t.classList.remove("selected"));
+          div.classList.add("selected");
+          document.getElementById("main-photo").src = "./photos/" + p.file;
+          showTab("canvas");
+          document.getElementById("canvas-status").textContent = "Loaded " + p.title + " from 9 Looks Wearhouse.";
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    let animTimer = null;
+    function replaySketch(mode) {
+      if (animTimer) clearInterval(animTimer);
+      const canvas = document.getElementById("pk-canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 340, 340);
+
+      // Dot grid
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      for (let x = 18; x < 340; x += 20) {
+        for (let y = 18; y < 340; y += 20) {
+          ctx.beginPath(); ctx.arc(x, y, 1.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      const cx = 170, cy = 165, rMax = 122;
+      const total = mode === "circle" ? 12 : 30;
+      let step = 0;
+
+      animTimer = setInterval(() => {
+        step++;
+        if (mode === "circle") {
+          const r = (step / total) * 108;
+          ctx.strokeStyle = step === total ? "#f4f6fa" : "#c8f25a";
+          ctx.lineWidth = step === total ? 3 : 10;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          if (step <= 12) {
+            const a = ((step - 1) / 12) * Math.PI * 2;
+            ctx.strokeStyle = "#d92638";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.quadraticCurveTo(cx + Math.cos(a + 0.18) * rMax * 0.55, cy + Math.sin(a + 0.18) * rMax * 0.55, cx + Math.cos(a) * rMax, cy + Math.sin(a) * rMax);
+            ctx.stroke();
+          } else {
+            const ring = (step - 12) / 18;
+            const r = 24 + ring * (rMax - 24);
+            ctx.strokeStyle = step % 3 === 0 ? "#c8f25a" : "#111316";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        const phase = step < total * 0.4 ? "TRACING BÉZIER" : (step < total ? "INKING PKSTROKE" : "STUDIO READY");
+        document.getElementById("phase-pill").textContent = `${phase} · ${step}/${total} PKStrokes`;
+        if (step >= total) clearInterval(animTimer);
+      }, 55);
+    }
+
+    buildNineGrid();
+  </script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WearOver 4.0 — Interactive macOS 26 Liquid Glass Studio Mockup</title>
+<style>
+  :root {
+    --bg: #090a0d;
+    --window: rgba(20, 22, 27, 0.84);
+    --sidebar: rgba(24, 26, 32, 0.72);
+    --line: rgba(255, 255, 255, 0.10);
+    --ink: #f3f3f1;
+    --muted: #989fab;
+    --accent: #c8f25a;
+    --cyan: #58e1ff;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    background: radial-gradient(circle at 20% 20%, #172038, #090a0d 65%);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .mac-window {
+    width: min(1240px, 100%);
+    height: 760px;
+    background: var(--window);
+    backdrop-filter: blur(36px) saturate(160%);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 36px 90px rgba(0, 0, 0, 0.65);
+    display: grid;
+    grid-template-rows: 46px 1fr;
+    overflow: hidden;
+  }
+  .titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .traffic { display: flex; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+  .title { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  .tb-actions { display: flex; gap: 8px; }
+  .glass-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .glass-btn.active { background: var(--accent); color: #111316; border-color: var(--accent); }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 256px 1fr 340px;
+    min-height: 0;
+  }
+
+  /* Left Sidebar */
+  .sidebar {
+    background: var(--sidebar);
+    border-right: 1px solid var(--line);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .nine-card {
+    background: rgba(16, 18, 22, 0.85);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 10px;
+  }
+  .nine-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .nine-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .nine-tile {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    position: relative;
+  }
+  .nine-tile.active { border-color: var(--accent); box-shadow: 0 0 12px rgba(200,242,90,0.4); }
+  .nine-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sec-label { font-size: 10px; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin: 4px 4px 0; }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 11px; border-radius: 10px; font-size: 13px; font-weight: 500;
+    color: var(--ink); cursor: pointer; background: rgba(255,255,255,0.03);
+    border: 1px solid transparent;
+  }
+  .nav-item.active { background: var(--accent); color: #111316; font-weight: 600; }
+  .status-pill {
+    margin-top: auto;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; color: var(--muted);
+    padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+  /* Center Canvas */
+  .center {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: #0d0e12;
+  }
+  .stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 18px;
+  }
+  .photo-frame {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .photo-frame img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+  #edited-img {
+    clip-path: inset(0 0 0 50%);
+    filter: contrast(1.16) saturate(1.18) brightness(0.96);
+  }
+  .split-line {
+    position: absolute; top: 0; bottom: 0; left: 50%;
+    width: 2.5px; background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    cursor: ew-resize; z-index: 6;
+  }
+  .split-knob {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: #111316;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+  }
+  .pin {
+    position: absolute; transform: translate(-50%, -50%);
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: rgba(15, 17, 22, 0.80); color: var(--ink);
+    border: 1px solid rgba(255,255,255,0.24);
+    backdrop-filter: blur(12px);
+    cursor: pointer; z-index: 8; transition: transform 0.16s ease, background 0.16s ease;
+  }
+  .pin:hover { transform: translate(-50%, -50%) scale(1.07); }
+  .pin.selected { background: var(--accent); color: #111316; border-color: var(--accent); }
+  .pin.identity.selected { background: var(--cyan); color: #091318; border-color: var(--cyan); }
+  .contour-glow {
+    position: absolute; transform: translate(-50%, -50%);
+    border-radius: 22px; pointer-events: none; z-index: 5;
+    border: 2.5px dashed var(--accent);
+    box-shadow: 0 0 18px rgba(200,242,90,0.6);
+    display: none;
+  }
+  .contour-glow.cyan { border-color: var(--cyan); box-shadow: 0 0 18px rgba(88,225,255,0.6); }
+
+  /* Sketchbook Mode */
+  #sketchbook-stage {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  #pk-canvas {
+    background-color: #16181e;
+    background-image: radial-gradient(rgba(255,255,255,0.12) 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+  }
+
+  .bottom-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; border-top: 1px solid var(--line);
+    background: rgba(255,255,255,0.03); font-size: 12px; color: var(--muted);
+  }
+
+  /* Right Inspector */
+  .inspector {
+    background: var(--sidebar);
+    border-left: 1px solid var(--line);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .confirm-pill {
+    display: none;
+    align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-radius: 999px;
+    background: var(--accent); color: #111316;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .chip-list { display: flex; flex-direction: column; gap: 6px; }
+  .chip {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 12px; border-radius: 11px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line);
+    color: var(--ink); font-size: 12.5px; font-weight: 500; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .slider-row { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+  .slider-top { display: flex; justify-content: space-between; }
+  .slider-val { color: var(--accent); font-family: ui-monospace, SFMono-Regular, monospace; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .composer {
+    margin-top: auto;
+    display: flex; gap: 8px; align-items: center;
+    padding: 8px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--line);
+  }
+  .composer input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--ink); font-size: 12.5px;
+  }
+  .send-btn {
+    width: 28px; height: 28px; border-radius: 50%; border: none;
+    background: var(--accent); color: #111316; font-weight: 800; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="mac-window">
+    <div class="titlebar">
+      <div class="traffic"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+      <div class="title">WearOver 4.0 · Mac Studio (macOS 26 Liquid Glass)</div>
+      <div class="tb-actions">
+        <button class="glass-btn active" id="btn-canvas" onclick="setMode('canvas')">Studio Canvas</button>
+        <button class="glass-btn" id="btn-sketch" onclick="setMode('sketch')">Stylo</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="nine-card">
+          <div class="nine-head"><span>Wearover · 9 Looks</span><span style="color:var(--accent)">+</span></div>
+          <div class="nine-grid" id="nine-grid"></div>
+        </div>
+        <div class="sec-label">SURFACES</div>
+        <div class="nav-item active" id="nav-canvas" onclick="setMode('canvas')">✦ Studio Canvas</div>
+        <div class="nav-item" id="nav-sketch" onclick="setMode('sketch')">✎ Stylo · Agent Sketchbook</div>
+        <div class="nav-item" onclick="setStatus('Opened synced Shopify Look Rail (0 occluded CTAs).')">🛍 Shopify Look Rail</div>
+        <div class="nav-item" onclick="setStatus('iCloud SchemaV2 synced Closet + Designer sketches.')">☁️ iCloud Synced · Just now</div>
+        <div class="status-pill"><div class="status-dot"></div>Apple Intelligence · Ready (macOS)</div>
+      </aside>
+
+      <main class="center">
+        <div class="stage">
+          <div class="photo-frame" id="photo-stage">
+            <img id="orig-img" src="photos/gallery-hoodie-street.jpg" alt="Original portrait" />
+            <img id="edited-img" src="photos/gallery-hoodie-street.jpg" alt="Edited portrait" />
+            <div class="contour-glow" id="glow-top" style="left:48%;top:54%;width:44%;height:38%;"></div>
+            <div class="contour-glow cyan" id="glow-hair" style="left:52%;top:22%;width:30%;height:22%;"></div>
+            <div class="split-line" id="split-line"><div class="split-knob">↔</div></div>
+            <button class="pin selected" id="pin-top" style="left:48%;top:50%;" onclick="togglePin('top')">✓ @top</button>
+            <button class="pin identity" id="pin-hair" style="left:58%;top:22%;" onclick="togglePin('hair')">✦ @hair</button>
+            <button class="pin identity" id="pin-face" style="left:44%;top:31%;" onclick="togglePin('face')">✦ @face</button>
+            <button class="pin" id="pin-hand" style="left:70%;top:74%;" onclick="togglePin('hand')">✦ @hand</button>
+          </div>
+
+          <div id="sketchbook-stage">
+            <canvas id="pk-canvas" width="380" height="380"></canvas>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--muted);" id="stroke-counter">37 / 37 PKStrokes · Hero Suit</span>
+              <button class="glass-btn active" onclick="animateHeroSuit()">↻ Replay Stroke-by-Stroke</button>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-bar">
+          <span id="status-bar">Drag the lime divider to compare Original vs. Edited · Tap @hair/@face for inline confirmation.</span>
+          <span style="color:var(--accent);font-weight:600;">4.0.0 (Build 50)</span>
+        </div>
+      </main>
+
+      <aside class="inspector">
+        <div class="sec-label">PROMPT &amp; @MENTIONS</div>
+        <div class="confirm-pill" id="confirm-pill" onclick="confirmIdentity()">
+          <span>Includes @face/@hair · Confirm &amp; Run</span><span>→</span>
+        </div>
+        <div class="chip-list">
+          <div class="chip" onclick="applyPrompt('Restyle @top into a matte black cyber leather moto jacket')"><span>Cyber leather jacket</span><span>✦</span></div>
+          <div class="chip" onclick="applyPrompt('Transform @top into a structured charcoal wool trench coat')"><span>Charcoal trench</span><span>✦</span></div>
+          <div class="chip" onclick="applyPrompt('Swap @top to an olive technical storm shell jacket')"><span>Olive techwear shell</span><span>✦</span></div>
+          <div class="chip" onclick="applyPrompt('Add a fine-line botanical tattoo on @hand')"><span>Fine-line hand tattoo</span><span>✦</span></div>
+        </div>
+
+        <div class="sec-label">CORE IMAGE STUDIO</div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Skin Retouch</span><span class="slider-val" id="skin-val">45%</span></div>
+          <input type="range" min="0" max="100" value="45" oninput="updateFX(this.value, null)" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Portrait Blur</span><span class="slider-val" id="blur-val">12px</span></div>
+          <input type="range" min="0" max="24" value="12" oninput="updateFX(null, this.value)" />
+        </div>
+        <div class="btn-row">
+          <button class="glass-btn active" onclick="setStatus('Applied texture-preserving Skin Retouch (CoreImageTools).')">Apply Skin</button>
+          <button class="glass-btn" onclick="setStatus('Removed background cleanly into SwiftData cutout.')">Remove BG</button>
+          <button class="glass-btn" onclick="setStatus('Saved look directly to iCloud SwiftData catalog (+10 Alcor pts).')">Save Look</button>
+        </div>
+
+        <div class="composer">
+          <input id="prompt-input" value="@top Cyber leather jacket" />
+          <button class="send-btn" onclick="applyPrompt(document.getElementById('prompt-input').value)">↑</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+const ninePhotos = [
+  "photos/gallery-hoodie-street.jpg",
+  "photos/gallery-knit-long-hair.jpg",
+  "photos/gallery-stripes-full-body.jpg",
+  "photos/gallery-tee-man.jpg",
+  "photos/gallery-dress.jpg",
+  "photos/gallery-printed-tee.jpg",
+  "photos/gallery-hoodie-beard.jpg",
+  "photos/gallery-stripes-outdoor.jpg",
+  "photos/pexels-7597494-man-white-tee.jpg"
+];
+const grid = document.getElementById("nine-grid");
+ninePhotos.forEach((src, i) => {
+  const d = document.createElement("div");
+  d.className = "nine-tile" + (i === 0 ? " active" : "");
+  d.innerHTML = `<img src="${src}" alt="Look ${i+1}" />`;
+  d.onclick = () => {
+    document.querySelectorAll(".nine-tile").forEach(t => t.classList.remove("active"));
+    d.classList.add("active");
+    document.getElementById("orig-img").src = src;
+    document.getElementById("edited-img").src = src;
+    setMode("canvas");
+    setStatus("Swapped Canvas to 9 Looks portrait #" + (i + 1) + ".");
+  };
+  grid.appendChild(d);
+});
+
+const selected = new Set(["top"]);
+document.getElementById("glow-top").style.display = "block";
+
+function togglePin(id) {
+  const btn = document.getElementById("pin-" + id);
+  if (selected.has(id)) { selected.delete(id); btn.classList.remove("selected"); btn.textContent = "✦ @" + id; }
+  else { selected.add(id); btn.classList.add("selected"); btn.textContent = "✓ @" + id; }
+  const g = document.getElementById("glow-" + id);
+  if (g) g.style.display = selected.has(id) ? "block" : "none";
+  const needsConfirm = selected.has("hair") || selected.has("face");
+  document.getElementById("confirm-pill").style.display = needsConfirm ? "flex" : "none";
+  document.getElementById("prompt-input").value = [...selected].map(x => "@" + x).join(" ") + " Cyber leather jacket";
+}
+
+function confirmIdentity() {
+  document.getElementById("confirm-pill").style.display = "none";
+  setStatus("Confirmed @face/@hair consent — running native macOS Apple Intelligence & Image Playground.");
+}
+function applyPrompt(text) {
+  document.getElementById("prompt-input").value = text;
+  setStatus("Executed: \"" + text + "\"");
+}
+function setStatus(s) { document.getElementById("status-bar").textContent = s; }
+
+let skin = 45, blur = 12;
+function updateFX(s, b) {
+  if (s !== null) { skin = s; document.getElementById("skin-val").textContent = s + "%"; }
+  if (b !== null) { blur = b; document.getElementById("blur-val").textContent = b + "px"; }
+  document.getElementById("edited-img").style.filter = `contrast(${1 + skin/300}) saturate(${1.05 + blur/60})`;
+}
+
+// Draggable Split Divider
+const stage = document.getElementById("photo-stage");
+const line = document.getElementById("split-line");
+const edited = document.getElementById("edited-img");
+let dragging = false;
+line.addEventListener("pointerdown", () => dragging = true);
+window.addEventListener("pointerup", () => dragging = false);
+window.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  const r = stage.getBoundingClientRect();
+  const pct = Math.max(10, Math.min(90, ((e.clientX - r.left) / r.width) * 100));
+  line.style.left = pct + "%";
+  edited.style.clipPath = `inset(0 0 0 ${pct}%)`;
+});
+
+function setMode(m) {
+  const isSketch = m === "sketch";
+  document.getElementById("photo-stage").style.display = isSketch ? "none" : "block";
+  document.getElementById("sketchbook-stage").style.display = isSketch ? "flex" : "none";
+  document.getElementById("btn-canvas").classList.toggle("active", !isSketch);
+  document.getElementById("btn-sketch").classList.toggle("active", isSketch);
+  document.getElementById("nav-canvas").classList.toggle("active", !isSketch);
+  document.getElementById("nav-sketch").classList.toggle("active", isSketch);
+  if (isSketch) animateHeroSuit();
+}
+
+// Stroke-by-stroke Hero Suit PencilKit animation
+let animTimer = null;
+function animateHeroSuit() {
+  if (animTimer) clearInterval(animTimer);
+  const c = document.getElementById("pk-canvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+  const cx = 190, cy = 185, r = 135;
+  const ops = [];
+  for (let y = cy - 110; y <= cy + 110; y += 16) ops.push(() => { ctx.strokeStyle = "#d92638"; ctx.lineWidth = 14; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(cx - 105, y); ctx.lineTo(cx + 105, y); ctx.stroke(); });
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    ops.push(() => { ctx.strokeStyle = "#111316"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.stroke(); });
+  }
+  [0.38, 0.64, 0.90].forEach(f => ops.push(() => { ctx.strokeStyle = "#111316"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r * f, 0, Math.PI * 2); ctx.stroke(); }));
+  ops.push(() => {
+    ctx.fillStyle = "#111316"; ctx.beginPath();
+    ctx.moveTo(cx, cy - 36); ctx.lineTo(cx + 18, cy); ctx.lineTo(cx, cy + 42); ctx.lineTo(cx - 18, cy); ctx.closePath(); ctx.fill();
+  });
+  let step = 0;
+  animTimer = setInterval(() => {
+    if (step >= ops.length) { clearInterval(animTimer); return; }
+    ops[step++]();
+    document.getElementById("stroke-counter").textContent = `${step} / ${ops.length} PKStrokes · Hero Suit`;
+  }, 60);
+}
+</script>
+</body>
+</html>
