@@ -23,7 +23,7 @@ function Chapter({ id, kicker, status, children }: { id: string; kicker: string;
 }
 
 function Panel({ className, children }: { className: string; children: ReactNode }) {
-  return <div className={`grid items-center gap-8 rounded-[26px] p-6 sm:p-12 md:grid-cols-2 ${className}`}>{children}</div>;
+  return <div className={`grid grid-cols-1 items-center gap-8 rounded-[26px] p-6 sm:p-12 md:grid-cols-2 ${className}`}>{children}</div>;
 }
 
 function Shot({ src, alt, className = phone, width = 460, height = 1000 }: { src: string; alt: string; className?: string; width?: number; height?: number }) {
@@ -183,7 +183,7 @@ const studioItems = [
 
 const studio = (
   <Chapter id="studio" kicker="more from the studio" status={<a href="https://getalcor.com/" className="text-tertiary">all on getalcor.com ↗</a>}>
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {studioItems.map((item) => (
         <figure key={item.name}>
           <Shot src={item.src} alt={item.alt} width={item.w} height={item.h} className="h-[280px] w-full rounded-2xl border border-border object-cover object-left-top" />
@@ -282,7 +282,7 @@ function Writing() {
         </ul>
       </div>
       <MediumPreviews />
-      <div className="mt-9 grid items-center gap-8 rounded-[26px] bg-[var(--bg-tertiary)] p-6 sm:p-12 md:grid-cols-2">
+      <div className="mt-9 grid grid-cols-1 items-center gap-8 rounded-[26px] bg-[var(--bg-tertiary)] p-6 sm:p-12 md:grid-cols-2">
         <div>
           <p className={mono}>better programming · 2021–23</p>
           <p className="mt-2 text-3xl font-bold leading-tight tracking-[-0.03em] text-primary sm:text-4xl">Finding the writers before they find us.</p>
@@ -294,9 +294,9 @@ function Writing() {
           <Link href="/posts/scout-code-ranks-apple-intelligence-explains/" className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">Read about Scout · written by Claude Code →</Link>
         </div>
         <figure>
-          <div className="flex justify-center gap-4">
-            <Shot src="/home/mediumrss-by-tag.webp" alt="MediumRSS listing posts grouped by topic, with sample data" />
-            <Shot src="/home/mediumrss-by-author.webp" alt="MediumRSS listing posts grouped by author, with sample data" />
+          <div className="mx-auto grid max-w-[416px] grid-cols-2 gap-4">
+            <Shot src="/home/mediumrss-by-tag.webp" alt="MediumRSS listing posts grouped by topic, with sample data" className="h-auto w-full rounded-2xl" />
+            <Shot src="/home/mediumrss-by-author.webp" alt="MediumRSS listing posts grouped by author, with sample data" className="h-auto w-full rounded-2xl" />
           </div>
           <figcaption className="mt-2 text-center text-[13px] text-secondary">MediumRSS (2023), shown with sample data: Medium now blocks the feed it read.</figcaption>
           <Shot src="/home/bp-preview.webp" alt="Better Publishing review list and article screen, redrawn from the app's source" width={700} height={595} className="mt-6 w-full rounded-2xl" />
@@ -331,27 +331,115 @@ const along = (
   </section>
 );
 
+const selectedProjects = [
+  {
+    name: 'Ticknote',
+    description: 'A market desk for questions, charts and session replay. Explore the Ticknote 4 concept.',
+    href: '/showcase/index.html#ticknote-4',
+    image: '/showcase/media/ticknote4-mockup-poster.jpg',
+    theme: 'bg-[#16231e] text-[#f0f9ed]',
+  },
+  {
+    name: 'Orbits',
+    description: 'Watch travel-planning agents work through the same trip request.',
+    href: '/showcase/index.html#orbits-agents',
+    image: '/showcase/media/orbits-agents-race-poster.jpg',
+    theme: 'bg-[#e2e7fd] text-[#172349]',
+  },
+  {
+    name: 'Feedloom',
+    description: 'A reading library for the links, stories and threads you want to keep.',
+    href: '/showcase/index.html#feedloom',
+    image: '/home/feedloom-duo.webp',
+    theme: 'bg-[#e9e4fa] text-[#271e45]',
+  },
+  {
+    name: 'Folio',
+    description: 'A prototype that uses an on-device model to route a photo to the right app.',
+    href: '#demos',
+    image: '/home/folio-poster.webp',
+    theme: 'bg-[#f3e9dc] text-[#37271a]',
+  },
+  {
+    name: 'Breakline',
+    description: 'Movement analysis and a development preview of meal planning, photo check-ins and shopping.',
+    href: '/showcase/index.html#breakline-meals',
+    image: '/showcase/img/breakline-next-reading.webp',
+    theme: 'bg-[#dde8f2] text-[#1c334b]',
+  },
+  {
+    name: 'Wearover in one chat',
+    description: 'A full-screen try-on mockup with tags that point to the part of the photo you want to change.',
+    href: '/wearover-demo/previews.html#garage',
+    image: '/wearover-demo/previews/garage_one_chat_mockup.jpg',
+    theme: 'bg-[#f3dfe3] text-[#431d30]',
+  },
+];
+
 export default function HomePage() {
+  const recentPosts = getRecentPosts(3);
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <section className="pb-20 pt-20 sm:pb-28 sm:pt-32">
-        <p className={mono}>Independent projects · shared along the way</p>
-        <h1 className="mt-7 max-w-5xl text-6xl font-bold leading-[0.98] tracking-[-0.065em] text-primary sm:text-8xl lg:text-[7.5rem]">
-          Building things.<br /><span className="text-[#587bef]">Telling stories.</span>
-        </h1>
-        <div className="mt-10 grid gap-8 md:grid-cols-2 md:gap-16">
-          <p className="max-w-md text-2xl font-medium leading-snug tracking-tight text-primary sm:text-3xl">Apps, ideas and experiments.<br />Made with curiosity.</p>
-          <div className="max-w-lg space-y-4 text-base leading-relaxed text-secondary sm:text-lg">
-            <p>I&apos;m Anupam, a product builder and engineer. I started on Android, moved to Apple platforms, and build independent apps through Alcor.</p>
-            <p>I also led Better Programming, mentored writers, and enjoy making tools that help people create and discover.</p>
-            <p className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold"><a href="#selected-work">Explore my work ↓</a><Link href="/posts/">Read my writing →</Link><Link href="/about/">More about me →</Link></p>
-          </div>
+      <section className="grid gap-8 pb-12 pt-10 sm:pb-16 sm:pt-16 lg:grid-cols-[1fr_0.84fr] lg:items-center lg:gap-16">
+        <div>
+          <h1 className="text-5xl font-bold leading-[0.98] tracking-[-0.065em] text-primary sm:text-7xl">Anupam Chugh</h1>
+          <p className="mt-5 max-w-md text-xl leading-snug text-secondary sm:text-2xl">
+            I build apps for Apple platforms and write about how they work.
+          </p>
+          <nav aria-label="On this page" className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
+            <a href="#selected-projects" className="inline-flex min-h-11 items-center">Projects ↓</a>
+            <a href="#latest-writing" className="inline-flex min-h-11 items-center">Writing ↓</a>
+            <Link href="/about/" className="inline-flex min-h-11 items-center">About →</Link>
+          </nav>
         </div>
+        <a href="/showcase/index.html#wearover-demo" className="group overflow-hidden rounded-[24px] bg-[#171922] text-white no-underline hover:text-white">
+          <Image src="/showcase/media/diwali-before-after.jpg" alt="" width={720} height={1280} priority className="aspect-[16/9] w-full object-cover object-[center_42%]" />
+          <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+            <div>
+              <h2 className="text-xl font-semibold text-white">Wearover</h2>
+              <p className="mt-1 text-sm text-[#c9cbd5]">Virtual try-on, from the app to the studio previews.</p>
+            </div>
+            <span aria-hidden="true" className="text-xl group-hover:translate-x-1 motion-safe:transition-transform">↗</span>
+          </div>
+        </a>
       </section>
 
-      <section className="mb-16 grid gap-4 border-t border-border pt-8 md:grid-cols-2" aria-label="More from my studio">
-        <div className="rounded-[24px] bg-[var(--bg-tertiary)] p-7 sm:p-9"><p className={mono}>The studio</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-primary">A home for curious apps.</h2><p className="mt-3 max-w-md leading-relaxed text-secondary">Alcor brings together the apps, games and experiments I make for creating, exploring and playing.</p><a href="https://getalcor.com/" className="mt-5 inline-block font-semibold">Explore Alcor →</a></div>
-        <div className="rounded-[24px] bg-[#e1e8fc] p-7 text-[#202945] sm:p-9"><p className="font-mono text-xs uppercase tracking-widest">A project to watch · MacItWork</p><h2 className="mt-3 text-3xl font-bold tracking-tight">What if your Macs worked together?</h2><p className="mt-3 max-w-md leading-relaxed">MacItWork explores a team of Macs that can share work. The current app focuses on approved build and test jobs between paired Macs; a more conversational team is the bigger idea.</p><a href="https://macit.work/" className="mt-5 inline-block font-semibold">Meet MacItWork →</a></div>
+      <section id="latest-writing" className="scroll-mt-24 border-y border-border py-8 sm:py-10" aria-labelledby="latest-writing-title">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h2 id="latest-writing-title" className="text-3xl font-bold tracking-tight text-primary">Latest writing</h2>
+          <Link href="/posts/" className="inline-flex min-h-11 items-center text-sm font-semibold">All writing →</Link>
+        </div>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+          {recentPosts.map((post) => (
+            <li key={post.slug}>
+              <Link href={`/posts/${post.slug}/`} className="block h-full rounded-2xl border border-border p-4 font-medium text-primary no-underline hover:underline hover:underline-offset-4">
+                {post.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="selected-projects" className="scroll-mt-24 py-10 sm:py-16" aria-labelledby="selected-projects-title">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h2 id="selected-projects-title" className="text-3xl font-bold tracking-tight text-primary">Selected projects</h2>
+          <a href="/showcase/index.html" className="inline-flex min-h-11 items-center text-sm font-semibold">Full showcase →</a>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {selectedProjects.map((project) => (
+            <a key={project.name} href={project.href} className={`group flex flex-col overflow-hidden rounded-[20px] no-underline ${project.theme}`}>
+              <Image src={project.image} alt="" width={640} height={360} className="aspect-[16/10] w-full object-cover object-top" />
+              <div className="flex-1 p-5">
+                <h3 className="text-xl font-semibold text-inherit group-hover:underline group-hover:underline-offset-4">{project.name} <span aria-hidden="true">↗</span></h3>
+                <p className="mt-2 text-sm leading-relaxed">{project.description}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+        <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
+          <a href="https://getalcor.com/" className="inline-flex min-h-11 items-center">Alcor studio ↗</a>
+          <a href="https://macit.work/" className="inline-flex min-h-11 items-center">MacItWork ↗</a>
+        </p>
       </section>
 
       <LensSections
