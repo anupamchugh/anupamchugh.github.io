@@ -729,6 +729,55 @@
    "date_basis": "date of the HTML design mockup in the Wearover repository (docs/mockups/2026-12-03-lens-release), captured with agent-browser on 3 Dec 2026",
    "frozen": false,
    "note": "Design mockup of the Wearover 3.0.12 Lens release (Capture, Adjust, Result, Draw), not an app screen. The mockup's stock test photo was replaced with a plain gradient before capture, because that photo shows a real person and is kept out of marketing. Rendered at 2x zoom, iPhone row only."
+  },
+  "wearover4-core-canvas.webp": {
+   "source": "Antigravity session 025d6328 Gemini image mockup wearover-4-core-canvas.jpg (1376x768), cwebp -q 80",
+   "kind": "mockup",
+   "date": "2026-12-08",
+   "date_basis": "source file modified",
+   "frozen": true
+  },
+  "wearover4-mac-studio.webp": {
+   "source": "Antigravity session 025d6328 Gemini image mockup wearover-4-designer-mac-studio.jpg (1376x768), cwebp -q 80",
+   "kind": "mockup",
+   "date": "2026-12-08",
+   "date_basis": "source file modified",
+   "frozen": true
+  },
+  "ticknote4-chart.webp": {
+   "source": "Ticknote Xcode RenderPreview ticknote-4-ios-chart-live.png (Antigravity session 942f204f), cwebp -q 82 -resize 0 1100",
+   "kind": "render",
+   "date": "2026-12-08",
+   "date_basis": "source file modified",
+   "frozen": true
+  },
+  "ticknote4-pulse.webp": {
+   "source": "Ticknote Xcode RenderPreview ticknote-4-ios-core-live.png (Antigravity session 942f204f), cwebp -q 82 -resize 0 1100",
+   "kind": "render",
+   "date": "2026-12-08",
+   "date_basis": "source file modified",
+   "frozen": true
+  },
+  "ticknote4-options.webp": {
+   "source": "Ticknote Xcode RenderPreview ticknote-4-ios-options-live.png (Antigravity session 942f204f), cwebp -q 82 -resize 0 1100",
+   "kind": "render",
+   "date": "2026-12-08",
+   "date_basis": "source file modified",
+   "frozen": true
+  },
+  "ticknote4-mac-studio.webp": {
+   "source": "Ticknote Xcode RenderPreview ticknote-4-mac-studio-live.png (Antigravity session 942f204f), cwebp -q 82 -resize 0 900",
+   "kind": "render",
+   "date": "2026-12-08",
+   "date_basis": "source file modified",
+   "frozen": true
+  },
+  "orbits-agents-map.webp": {
+   "source": "Orbits iPhone simulator capture agent-markers-demo.png (Amp artifacts orbits-merge, Debug -OrbitAgentMarkersDemo), cwebp -q 82 -resize 0 1100",
+   "kind": "capture",
+   "date": "2026-12-10",
+   "date_basis": "source file modified",
+   "frozen": true
   }
  }
 }
