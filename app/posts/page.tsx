@@ -15,9 +15,9 @@ const startingPoints = [
     slugs: ['SwiftUI-Vision-Contour-Request-Coin-Detection-in-iOS', 'Swipeless-Tinder-Using-iOS-14-Vision-Hand-Pose-Estimation'],
   },
   {
-    title: 'Products and AI',
-    description: 'A browser-history tool and a look at Apple’s Journal app.',
-    slugs: ['pastport-what-safari-remembers', 'Views-On-Apple-Journal-App'],
+    title: 'AI in products',
+    description: 'Product decisions behind résumé editing, sports replay, and private history search.',
+    slugs: ['the-ai-edit-i-can-say-no-to', 'from-surfing-to-a-robot-replay', 'pastport-what-safari-remembers'],
   },
   {
     title: 'Personal stories',
