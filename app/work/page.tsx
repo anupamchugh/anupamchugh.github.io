@@ -48,6 +48,7 @@ const projects = [
     height: 1100,
     imageLabel: 'Debug prototype',
     href: '/showcase/index.html#orbits-agents',
+    store: 'https://apps.apple.com/us/app/orbits-find-common-ground/id6759101340',
   },
 ];
 
@@ -79,9 +80,16 @@ export default function WorkPage() {
               <h2 className="text-xl font-semibold text-primary">{project.name}</h2>
               <p className="text-lg font-medium text-primary">{project.title}</p>
               <p className="max-w-prose text-sm leading-relaxed text-secondary">{project.description}</p>
-              <Link href={project.href} className="inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline">
-                Explore {project.name} <span aria-hidden="true" className="ml-1">→</span>
-              </Link>
+              <div className="flex flex-wrap gap-x-5">
+                {'store' in project && project.store && (
+                  <a href={project.store} className="inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline">
+                    {project.name} on the App Store
+                  </a>
+                )}
+                <Link href={project.href} className="inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline">
+                  {'store' in project ? 'See the map prototype' : `Explore ${project.name}`} <span aria-hidden="true" className="ml-1">→</span>
+                </Link>
+              </div>
             </div>
           </article>
         ))}

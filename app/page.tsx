@@ -99,7 +99,7 @@ const glint = (
         <p className="mt-4 max-w-md leading-relaxed text-[#C8C8D0]">
           TradeShot and Glint are my customizable tools for practising trading and building better habits: a gym for trading, with space to learn through reps. I&apos;m also exploring a TradeShot Space game, where a spaceship and market targets turn the market into a world to explore. The game is in development.
         </p>
-        <a href="https://tradeshot.co/" className={`${button} mt-5 bg-[#F7F7F4] text-[#16161A]`}>tradeshot.co ↗</a>
+        <a href="https://tradeshot.co/tv/" className={`${button} mt-5 bg-[#F7F7F4] text-[#16161A]`}>TradeShot TV ↗</a>
       </div>
     </Panel>
   </Chapter>
@@ -341,8 +341,8 @@ const selectedProjects = [
   },
   {
     name: 'Orbits',
-    description: 'Watch travel-planning agents work through the same trip request.',
-    href: '/showcase/index.html#orbits-agents',
+    description: 'Find a place to meet and make a plan together.',
+    href: 'https://apps.apple.com/us/app/orbits-find-common-ground/id6759101340',
     image: '/showcase/media/orbits-agents-race-poster.jpg',
     theme: 'bg-[#e2e7fd] text-[#172349]',
   },
