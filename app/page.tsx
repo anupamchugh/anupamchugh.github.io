@@ -389,6 +389,7 @@ export default function HomePage() {
           <nav aria-label="On this page" className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
             <a href="#selected-projects" className="inline-flex min-h-11 items-center">Projects ↓</a>
             <a href="#latest-writing" className="inline-flex min-h-11 items-center">Writing ↓</a>
+            <Link href="/resume/" className="inline-flex min-h-11 items-center">Résumé →</Link>
             <Link href="/about/" className="inline-flex min-h-11 items-center">About →</Link>
           </nav>
         </div>
