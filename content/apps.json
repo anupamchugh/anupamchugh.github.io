@@ -48,7 +48,7 @@
     "platforms": [
       "iOS"
     ],
-    "version": "1.8"
+    "version": "1.11"
   },
   {
     "name": "Pastport",
@@ -99,7 +99,7 @@
     "platforms": [
       "iOS"
     ],
-    "version": "1.0"
+    "version": "2.0"
   },
   {
     "name": "Quorion Table",
@@ -115,7 +115,7 @@
     "platforms": [
       "iOS"
     ],
-    "version": "1.4.0"
+    "version": "1.4.2"
   },
   {
     "name": "Checkmate Academy",
@@ -131,7 +131,7 @@
     "platforms": [
       "iOS"
     ],
-    "version": "1.3"
+    "version": "1.4"
   },
   {
     "name": "Feedloom",
@@ -182,7 +182,7 @@
       "macOS",
       "visionOS"
     ],
-    "version": "3.0.11"
+    "version": "4.1.0"
   },
   {
     "name": "Breakline Surf",
@@ -200,7 +200,7 @@
     "platforms": [
       "iOS"
     ],
-    "version": "1.10"
+    "version": "1.12"
   },
   {
     "name": "DocPolish",
@@ -217,7 +217,7 @@
     "platforms": [
       "iOS"
     ],
-    "version": "1.0.1"
+    "version": "1.2.0"
   },
   {
     "name": "Lineage Mirror",
@@ -302,6 +302,6 @@
     "platforms": [
       "iOS"
     ],
-    "version": "1.0"
+    "version": "1.1"
   }
 ]
