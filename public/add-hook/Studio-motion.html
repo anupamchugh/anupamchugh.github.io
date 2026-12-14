@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Movement studio</title>
+<style>body{max-width:600px;margin:4vh auto;padding:0 5vw;font:17px/1.5 system-ui;color:#122d32;background:#fff9ea}h1{font:clamp(40px,6vw,64px) Georgia;margin:10px 0}input,button{font:inherit;border:1px solid #467973;border-radius:24px;padding:8px 14px;background:transparent;margin:4px 0;color:inherit}input{max-width:60%}button{cursor:pointer}form button{background:#122d32;color:white}object{display:block;width:100%;max-height:58vh;margin:14px auto}a{color:#12685c}</style>
+<small>STUDIO / SVG STUDIES</small><h1>Ask for a movement</h1>
+<form><input aria-label="Movement prompt" value="Show Bharat Natyam"><button>Play</button></form>
+<nav><button>Bharatanatyam</button> <button>Dance</button> <button>Jab cross</button> <button>Add a hook</button></nav>
+<p role=status></p><object type="image/svg+xml" aria-label="Movement illustration"></object>
+<button id=toggle>Pause</button> <a download>Download SVG</a>
+<p>This browser demo matches names locally. The drawings are pre-authored movement studies. They cannot verify your technique.</p>
+<script>
+const form=document.querySelector('form'),field=document.querySelector('input'),display=document.querySelector('object'),msg=document.querySelector('p'),link=document.querySelector('a');
+function play(){const q=field.value.toLowerCase().replace(/[^a-z]/g,'').replace(/^(showme|show|play|draw)/,'');let name=({bharatnatyam:'Bharatanatyam',bharatanatyam:'Bharatanatyam',dance:'Dance',jab:'JabCross',boxing:'JabCross',jabcross:'JabCross',jabandcross:'JabCross',addahook:'Combo',addhook:'Combo',removehook:'JabCross'})[q];if(!name || (q.includes('hook')&&!/\/(JabCross|Combo)\.svg$/.test(display.data))){msg.textContent='Try boxing before changing a punch, or pick a dance.';return}
+msg.textContent=({Bharatanatyam:'Bharatanatyam-inspired study · stylized, unverified choreography',Dance:'Four moves · seven seconds',JabCross:'Jab + cross',Combo:'Jab + cross + lead hook'})[name];display.data=link.href=name+'.svg';toggle.textContent='Pause'}
+form.onsubmit=e=>{e.preventDefault();play()};document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{field.value=b.textContent;play()});toggle.onclick=()=>{const s=display.contentDocument?.documentElement;if(!s?.pauseAnimations)return;if(s.animationsPaused()){s.unpauseAnimations();toggle.textContent='Pause'}else{s.pauseAnimations();toggle.textContent='Resume'}};play()
+</script>
