@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><title>Screen Room: your stop point</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:var(--ground);color:var(--ink);min-height:100dvh;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation;transition:transform .12s ease-out,background-color .2s,color .2s,border-color .2s,opacity .2s}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{cursor:default;opacity:.42}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.015em;line-height:1.15}
+p{text-wrap:pretty}
+svg{display:block}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;min-height:56px;padding:max(6px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));background:var(--glass);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
+.bar .name{display:flex;align-items:center;gap:9px;margin-right:auto;font-weight:650;min-width:0}
+.bar .name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;font-size:15px;font-weight:600;background:var(--control);color:var(--ink)}
+.tool.only{padding:0}
+dialog{margin:auto;border:0;padding:0;color:var(--ink);background:var(--surface);width:min(720px,100%);max-width:none;max-height:86dvh;border-radius:24px;box-shadow:0 30px 80px rgb(0 0 0/.45);overscroll-behavior:contain}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog[open]{animation:rise .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.sheethead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:14px 14px 10px 20px;background:var(--surface)}
+.sheethead h2{font-size:20px;margin-right:auto}
+.schema{padding:0 20px 24px;font-size:15px}
+.schema h3{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin:20px 0 8px}
+.schema .row{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:3px}
+.schema .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.schema .top b{font-weight:600;margin-right:auto}
+.schema code{font:12.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+.schema small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.tag svg{width:13px;height:13px}
+.tag.verified svg{color:var(--ok)} .tag.proposed{color:var(--muted)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+@media(max-width:640px){dialog{margin:auto 0 0;border-radius:24px 24px 0 0;max-height:88dvh}.schema{padding-bottom:max(24px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}button:active:not(:disabled){transform:none}}
+@media(prefers-reduced-transparency:reduce){.bar{background:var(--ground);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-contrast:more){:root,:root[data-theme]{--muted:var(--ink);--line:var(--ink)}}
+
+:root{--ground:#F3E9DC;--surface:#FFF9F0;--line:#DDCDB8;--ink:#24120F;--muted:#6E5548;--accent:#6B1E2A;--onAccent:#FFF4E2;--control:#E6D8C5;--glass:rgb(243 233 220/.8);--focus:#6B1E2A;--ok:#6B1E2A;--curtain1:#7A2230;--curtain2:#581722;--film:#2A1816;--gold:#E8C287}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ground:#090809;--surface:#1A181A;--line:#37312F;--ink:#F7EFE3;--muted:#B3A597;--accent:#E8C287;--onAccent:#1A0F08;--control:#272326;--glass:rgb(9 8 9/.78);--focus:#E8C287;--ok:#E8C287;--curtain1:#4D1A21;--curtain2:#2F0E14;--film:#1A181A}}
+:root[data-theme=dark]{--ground:#090809;--surface:#1A181A;--line:#37312F;--ink:#F7EFE3;--muted:#B3A597;--accent:#E8C287;--onAccent:#1A0F08;--control:#272326;--glass:rgb(9 8 9/.78);--focus:#E8C287;--ok:#E8C287;--curtain1:#4D1A21;--curtain2:#2F0E14;--film:#1A181A}
+h1,h2,.serif{font-family:ui-serif,"New York",Georgia,serif;font-weight:600}
+main{overflow-x:clip;max-width:1120px;margin:0 auto;padding:4px 16px 40px;display:grid;gap:26px}
+.screen{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000}
+.screen svg.art{width:100%;height:100%}
+.screen .drape{position:absolute;top:0;bottom:0;width:13%;background:repeating-linear-gradient(90deg,var(--curtain1) 0 9px,var(--curtain2) 9px 18px)}
+.screen .drape.l{left:0;border-radius:0 0 60% 0/0 0 22% 0}.screen .drape.r{right:0;border-radius:0 0 0 60%/0 0 0 22%}
+.screen .when{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap;background:rgb(9 8 9/.82);color:#F7EFE3;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;font-variant-numeric:tabular-nums}
+.film h1{font-size:34px}.facts{color:var(--muted);font-size:15px;margin-top:6px}
+.film .over{margin-top:12px;max-width:56ch}
+.reelhead{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.reelhead h2{margin-right:auto}
+h2{font-size:22px}
+.reelhead span{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.reel{position:relative;background:var(--film);border-radius:12px;padding:17px 0;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;background-image:radial-gradient(circle,transparent 0,transparent 0),linear-gradient(90deg,#0000 5px,rgb(247 239 227/.8) 5px 12px,#0000 12px),linear-gradient(90deg,#0000 5px,rgb(247 239 227/.8) 5px 12px,#0000 12px);background-size:auto,17px 6px,17px 6px;background-repeat:no-repeat,repeat-x,repeat-x;background-position:0 0,0 5px,0 calc(100% - 5px)}
+.frames{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:0 3px}
+.frames>div{aspect-ratio:4/5;overflow:hidden;background:#000;border-radius:3px}
+.frames svg{width:100%;height:100%}
+.curtain{position:absolute;top:17px;bottom:17px;right:0;background:repeating-linear-gradient(90deg,var(--curtain1) 0 7px,var(--curtain2) 7px 15px);box-shadow:-8px 0 18px rgb(0 0 0/.4)}
+.handle{position:absolute;top:-6px;bottom:-6px;width:44px;margin-left:-22px;padding:0;border-radius:0;cursor:ew-resize;touch-action:none}
+.handle:active:not(:disabled){transform:none}
+.handle::before{content:"";position:absolute;left:19px;width:6px;top:0;bottom:0;border-radius:3px;background:var(--gold);box-shadow:0 0 0 1.5px #1A0F08}
+.handle i{position:absolute;left:5px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1A0F08;display:grid;place-items:center;box-shadow:0 2px 8px rgb(0 0 0/.5)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
+.recap ol{list-style:none;padding:0;margin-top:12px;max-width:66ch}
+.recap li{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:58px 1fr;gap:10px}
+.recap time{font-size:13px;color:var(--muted);padding-top:3px;font-variant-numeric:tabular-nums}
+.recap li.new{animation:rise .4s cubic-bezier(.2,.9,.3,1)}
+.lock{margin-top:8px;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--accent) 13%,var(--ground));display:grid;gap:8px;justify-items:start}
+.lock b{display:flex;gap:8px;align-items:center}
+.lock p{font-size:15px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.main{min-height:50px;padding:0 20px;border-radius:14px;background:var(--accent);color:var(--onAccent);font-weight:650;display:inline-flex;gap:9px;align-items:center;justify-content:center}
+.quiet{min-height:50px;padding:0 18px;border-radius:14px;background:var(--control);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{min-height:44px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:550;text-align:left}
+.chips [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.answer{min-height:76px;display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:var(--surface)}
+.answer p{font-size:16px}.answer small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.credit{font-size:13px;color:var(--muted)}
+.side{display:grid;gap:26px;align-content:start}
+#comic .inner{padding:0 20px 24px;display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--control);border-radius:12px;padding:3px}
+.seg button{min-height:44px;border-radius:10px;font-size:15px;font-weight:600}
+.seg [aria-pressed=true]{background:var(--surface);box-shadow:0 1px 4px rgb(0 0 0/.22)}
+.page{background:#F7EFDF;color:#1D100D;padding:12px;border-radius:6px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.page h3{grid-column:1/-1;font:600 22px ui-serif,"New York",Georgia,serif}
+.page figure{border:2px solid #1D100D;background:#fff;display:flex;flex-direction:column}
+.page figure:only-of-type,.page figure:last-of-type:nth-of-type(odd){grid-column:1/-1}
+.page .pic{aspect-ratio:8/5;overflow:hidden;background:#000}.page figure:last-of-type:nth-of-type(odd) .pic{aspect-ratio:16/7}
+.page svg{width:100%;height:100%}
+.page figcaption{padding:8px 9px;font-size:13px;line-height:1.35;border-top:2px solid #1D100D;background:#FBE9BE;flex:1}
+.page .foot{grid-column:1/-1;font-size:12px}
+.page.sketch svg{filter:grayscale(1) contrast(1.7) brightness(1.5)}
+.page.animation svg{filter:saturate(1.7) brightness(1.18)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace;background:var(--ground);padding:14px;border-radius:12px;max-height:260px;overflow:auto}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:28px 44px;padding:16px 32px 48px}.bar{padding-inline:max(32px,calc(50vw - 528px))}.reelbox{grid-column:1/-1;grid-row:2}.film{align-self:center}.film h1{font-size:46px}.frames>div{aspect-ratio:16/10}#comic{width:min(820px,94vw)}}
+@media(hover:hover){.chips button:hover{border-color:var(--ink)}.main:hover{filter:brightness(1.08)}}
+</style><style>[hidden]{display:none!important}</style></head><body>
+<header class="bar"><div class="name"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#4D1A21"/><path d="M6 8h16v10H6z" fill="#E8C287"/><path d="M4 5h5v9c-1.500 3-3 4-5 4zM24 5h-5v9c1.500 3 3 4 5 4z" fill="#7A2230"/><path d="M8 22h3M12.500 22h3M17 22h3" stroke="#E8C287" stroke-width="2" stroke-linecap="round"/></svg><span>Screen Room</span></div>
+<button class="tool only" id="theme"></button><button hidden class="tool" id="schemaOpen" data-ico="schema">Schema</button></header>
+<main>
+<div class="screen" id="screen"></div>
+<section class="film"><h1>Salt and Semaphore</h1><p class="facts">1974 · 104 min · Directed by Ilse Marrow</p><p class="over">A sign painter takes a winter job at a dead lighthouse, and someone across the bay keeps signalling it.</p></section>
+<section class="reelbox" aria-labelledby="reelT"><div class="reelhead"><h2 id="reelT">Where did you stop?</h2><span id="stopText"></span></div>
+ <div class="reel" id="reel"><div class="frames" id="frames"></div><div class="curtain" id="curtain"></div><button class="handle" id="handle" role="slider" aria-label="Stop point" aria-valuemin="1" aria-valuemax="6"><i data-ico="drag"></i></button></div>
+ <div class="ticks"><span>0:00</span><span>Nothing right of the curtain is shown or used</span><span>1:44</span></div></section>
+<section class="recap" aria-labelledby="recapT"><h2 id="recapT">The story so far</h2><div id="lock"></div><ol id="recap" aria-live="polite"></ol></section>
+<div class="side"><section aria-labelledby="askT"><h2 id="askT">Ask without spoilers</h2><div class="chips" id="chips"></div><div class="answer" role="status" data-ico="bubble"><p id="answer"></p></div></section>
+<section><button class="main" id="make" data-ico="comic">Make a comic so far</button><p class="credit" style="margin-top:12px">An invented film with sample text, written for this mockup.</p></section></div>
+</main>
+<dialog id="comic" aria-labelledby="comicT"><div class="sheethead"><h2 id="comicT">Comic</h2><button class="tool only" data-close data-ico="close" aria-label="Close"></button></div><div class="inner">
+<div class="seg" id="style" role="group" aria-label="Art style"><button data-s="animation">Animation</button><button data-s="illustration">Illustration</button><button data-s="sketch">Sketch</button></div>
+<div class="page" id="page"></div><button class="quiet" id="md" aria-expanded="false">Show as Markdown</button><pre id="mdText" hidden tabindex="0"></pre></div></dialog>
+<dialog id="schemaSheet" aria-labelledby="schemaTitle"><div class="sheethead"><h2 id="schemaTitle">Screen schema</h2><button class="tool only" data-close data-ico="close" aria-label="Close"></button></div><div class="schema" id="schemaBody"></div></dialog>
+
+<script type="application/json" id="schema">{"app":"","screenID":"","route":"","fields":[],"actions":[],"sources":[],"design":[]}</script>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICON={
+ sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>',
+ moon:'<path d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/>',
+ schema:'<rect x="3" y="3.5" width="7" height="6" rx="1.8"/><rect x="14" y="14.5" width="7" height="6" rx="1.8"/><path d="M6.5 9.5v5a3 3 0 0 0 3 3H14"/>',
+ close:'<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/>',
+ draft:'<circle cx="12" cy="12" r="9" stroke-dasharray="3 3.4"/>'};
+const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`;
+function paintIcons(r=document){$$('[data-ico]',r).forEach(e=>{if(e.firstElementChild?.classList.contains('ico'))e.firstElementChild.remove();e.insertAdjacentHTML('afterbegin',ico(e.dataset.ico))})}
+const root=document.documentElement, darkQuery=matchMedia('(prefers-color-scheme: dark)');
+function isDark(){return root.dataset.theme?root.dataset.theme==='dark':darkQuery.matches}
+function paintTheme(){const b=$('#theme');b.innerHTML=ico(isDark()?'sun':'moon');b.setAttribute('aria-label',isDark()?'Use light appearance':'Use dark appearance')}
+$('#theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';paintTheme()};
+darkQuery.addEventListener('change',paintTheme);
+const schema=JSON.parse($('#schema').textContent);
+const tag=s=>`<span class="tag ${s}">${ico(s==='verified'?'check':'draft')}${s==='verified'?'Verified':'Proposed'}</span>`;
+const row=(name,status,lines)=>`<div class="row"><div class="top"><b>${esc(name)}</b>${tag(status)}</div>${lines.join('')}</div>`;
+const code=s=>`<code>${esc(s)}</code>`, note=s=>`<small>${esc(s)}</small>`;
+const ident=x=>`<div class="top">${code('id: '+x.identifier)}${tag(x.identifierStatus)}</div>`;
+
+$('#schemaOpen').onclick=()=>$('#schemaSheet').showModal();
+$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()}));
+paintIcons();paintTheme();
+
+Object.assign(ICON,{drag:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>',lock:'<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+bubble:'<path d="M4 5.500h16v11h-8.500L7 20.500v-4H4z"/><path d="M8 9.500h8M8 12.700h5"/>',comic:'<rect x="3.500" y="4" width="17" height="16" rx="2"/><path d="M3.500 12h17M11 4v8M14.500 12v8"/>'});
+paintIcons();
+const SCENES=[
+ ['0:00','Wren arrives at Gull Point to repaint a lighthouse that nobody has lit for twenty years.'],
+ ['0:17','Each dusk, a lamp across the bay blinks the same five flashes. Osk, the harbour keeper, says the far shore is empty.'],
+ ['0:34','Wren finds the old keeper’s logbook. Its last page has the same five flashes, drawn in salt-stained ink.'],
+ ['0:52','She rows across by night. The signal house is deserted, but the lamp is still warm.'],
+ ['1:10','A storm pins the ferry between the rocks. Wren and Osk climb the stairs to light the tower together.'],
+ ['1:28','The far lamp never answers. It was Osk, rowing over each dusk, hoping someone would care enough to relight the tower.']];
+const END=['0:17','0:34','0:52','1:10','1:28','1:44'];
+const tower=(x,y,s,lit)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0l3-44H6L9 0z" fill="#EFE3CF"/><path d="M-8.200-12l.9-11H7.300l.9 11zM-6.600-34l.6-8H6l.6 8z" fill="#9C3340"/><path d="M-8-44H8v-3H-8zM-5-47v-9H5v9z" fill="#2A1B1C"/><path d="M-3.500-48v-7h7v7z" fill="${lit?'#FFE7A6':'#54474A'}"/><path d="M-7-56 0-64l7 8z" fill="#9C3340"/><path d="M-2 0v-7a2 2 0 0 1 4 0v7z" fill="#2A1B1C"/></g>`;
+const sea=(y,c,c2)=>`<path d="M0 ${y}h160v${100-y}H0z" fill="${c}"/>${[6,14,23].map((d,i)=>`<path d="M${-10+i*7} ${y+d}q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="${c2}" stroke-width="1.400" fill="none" opacity="${.9-i*.2}"/>`).join('')}`;
+const person=(x,y,s,c,hat)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 0c0-9 1-15 5-15s5 6 5 15z" fill="${c}"/><circle cy="-18" r="3.800" fill="#D9A982"/><path d="${hat?'M-5.500-19.500h11l-1.500-4h-8z':'M-4-17c-1-7 9-7 8 0-2-2-5-3-8 0z'}" fill="${hat?'#24303C':'#5A2A1C'}"/></g>`;
+let uid=0;
+function art(i){const k='g'+uid++,sky=(a,b)=>`<defs><linearGradient id="${k}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path fill="url(#${k})" d="M0 0h160v100H0z"/>`;
+ const stars=`<g fill="#FBEFD5">${[[14,12],[38,22],[60,9],[92,18],[118,8],[146,24],[130,33]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9"/>`).join('')}</g>`;
+ return`<svg class="art" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`+[
+ ()=>sky('#E9B48A','#F5DDB8')+`<circle cx="46" cy="52" r="11" fill="#FFF1CF"/>`+sea(62,'#4D7C82','#8FB5B0')+`<path d="M70 100c6-26 20-33 42-35s34 4 48 8v27z" fill="#594238"/>`+tower(112,67,.92,0)+person(84,84,1,'#B5483A')+`<path d="M91 84v-10M89 74h6v-3h-6z" stroke="#24120F" stroke-width="1.500" fill="#E8C287"/><path d="M22 28q4-4 7 0 3-4 7 0M40 19q3-3 5 0 2-3 5 0" stroke="#4A2E28" stroke-width="1.300" fill="none"/>`,
+ ()=>sky('#2B2346','#B45F55')+stars+`<path d="M92 66c12-12 40-14 68-9v12H92z" fill="#1F1930"/><path d="M128 56v-9h8v9z" fill="#120E1C"/><circle cx="132" cy="50" r="16" fill="#FFD98A" opacity=".2"/><circle cx="132" cy="50" r="8" fill="#FFD98A" opacity=".4"/><circle cx="132" cy="50" r="2.600" fill="#FFF3CF"/>`+sea(66,'#26304E','#E3A66A')+`<path d="M0 100V78l62 4 8 18z" fill="#17111C"/>`+person(26,80,1.200,'#B5483A')+person(43,81,1.200,'#4E6470',1)+`<g fill="#FFE7A6">${[0,1,2,3,4].map(n=>`<rect x="${100+n*9}" y="14" width="${n%2?3:6.500}" height="3" rx="1.500"/>`).join('')}</g>`,
+ ()=>sky('#3A211B','#7B4A32')+`<path d="M0 78h160v22H0z" fill="#2A1611"/><circle cx="136" cy="26" r="28" fill="#FFCE7A" opacity=".22"/><path d="M128 60h16l-3-26h-10z" fill="#E8C287"/><path d="M134 34q2-8 2-10 4 5 2 10z" fill="#FFF0BE"/><path d="M18 80l14-46 42 6 42-6 10 46-52 6z" fill="#EFE0C2"/><path d="M74 40v46" stroke="#8C6A4A" stroke-width="1.500"/><g stroke="#8C6A4A" stroke-width="1.300">${[48,54,60,66].map(y=>`<path d="M35 ${y}l32 3"/>`).join('')}</g><g fill="#33221C">${[0,1,2,3,4].map(n=>`<rect x="${82+n*7}" y="56" width="${n%2?2.500:5}" height="3.500" rx="1.500"/>`).join('')}</g><path d="M86 72q8-6 14 0t14-2" stroke="#B98E5C" stroke-width="2" fill="none"/>`,
+ ()=>sky('#0F1830','#2C4A63')+stars+`<circle cx="30" cy="22" r="8" fill="#F5E7C4"/><path d="M106 64l10-22h26l10 22z" fill="#1A1620"/><path d="M112 43l17-12 17 12z" fill="#4D1A21"/><path d="M124 64V50h10v14z" fill="#F0A94E"/>`+sea(64,'#15293F','#6F97A5')+`<path d="M34 78h46c-4 9-10 11-16 11H50c-8 0-13-4-16-11z" fill="#8A4B34"/>`+person(58,80,1.150,'#B5483A')+`<path d="m66 74 22 12M50 74 30 88" stroke="#D8B98A" stroke-width="2" stroke-linecap="round"/>`,
+ ()=>sky('#1C2028','#4A5560')+`<path d="m118 0-9 20h8l-8 18" stroke="#FFF0BE" stroke-width="2.500" fill="none"/><path d="M44 36 160 22v34z" fill="#FFE7A6" opacity=".5"/>`+sea(68,'#22323A','#9DB2B4')+`<path d="M0 100V66c20-4 40 2 58 34z" fill="#14161B"/>`+tower(34,70,.85,1)+`<path d="M104 72h40l-6 11h-28zM112 72v-8h20v8zM118 64v-7h5v7z" fill="#B5483A"/><path d="M92 92l8-16 7 16zM144 94l8-20 8 20z" fill="#0E1014"/><g stroke="#C9D6D8" opacity=".6">${[10,28,46,66,84,102,124,142,156].map((x,n)=>`<path d="m${x} ${8+n*7%30}-4 12"/>`).join('')}</g>`,
+ ()=>sky('#F0C08A','#F9E6C2')+`<path d="M64 34 160 8v46z" fill="#FFF6D8" opacity=".75"/><circle cx="134" cy="58" r="13" fill="#FFF8E2"/>`+sea(64,'#5C8E8E','#F6DDA8')+`<path d="M0 100V74c30-8 62-5 88 26z" fill="#6A4C3E"/>`+tower(54,74,.98,1)+person(20,86,1.200,'#B5483A')+person(34,87,1.200,'#4E6470',1)+`<path d="M108 80h26c-3 6-6 7-9 7h-9c-4 0-6-2-8-7z" fill="#8A4B34"/>`][i]()+'</svg>';}
+const QUESTIONS=[
+ {id:'osk',q:'Who is Osk?',a:[[2,'The harbour keeper. He says the far shore is empty.'],[5,'The harbour keeper. He helped Wren light the tower in the storm.'],[6,'The harbour keeper, and the one who sent the five flashes.']]},
+ {id:'flashes',q:'What are the five flashes?',a:[[2,'A signal from across the bay, sent each dusk.'],[3,'A signal from across the bay. The old keeper’s logbook has the same pattern.'],[6,'Osk’s call to relight the tower.']]},
+ {id:'relit',q:'Is the lighthouse ever lit?',a:[[5,'Yes. Wren and Osk light it together during a storm.']]}];
+const st={stop:3,unlocked:false,pending:false,q:'osk',style:'illustration'};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function place(f){$('#handle').style.left=f*100+'%';$('#curtain').style.left=f*100+'%'}
+let fr=3/6,anim;
+function glide(to,v=0){cancelAnimationFrame(anim);if(still.matches){fr=to;return place(to)}let t=performance.now();const w=2*Math.PI/.36;const s=n=>{const dt=Math.min(.032,(n-t)/1000);t=n;v+=(-w*w*(fr-to)-1.7*w*v)*dt;fr+=v*dt;if(Math.abs(fr-to)<.001&&Math.abs(v)<.01){fr=to;return place(fr)}place(fr);anim=requestAnimationFrame(s)};anim=requestAnimationFrame(s)}
+function setStop(n,v){if(n===6&&!st.unlocked){st.pending=true;n=5}else st.pending=false;const old=st.stop;st.stop=n;glide(n/6,v);render(old)}
+function render(old=st.stop){
+ const n=st.stop;
+ $('#frames').innerHTML=SCENES.map((_,i)=>`<div>${i<n?art(i):''}</div>`).join('');
+ $('#screen').innerHTML=art(n-1)+`<span class="drape l"></span><span class="drape r"></span><span class="when">You stopped at ${END[n-1]}</span>`;
+ $('#stopText').textContent=`${END[n-1]} of 1:44`;
+ $('#handle').setAttribute('aria-valuenow',n);$('#handle').setAttribute('aria-valuetext',`Stopped at ${END[n-1]}`);
+ $('#recap').innerHTML=SCENES.slice(0,n).map(([t,x],i)=>`<li class="${i>=old?'new':''}"><time>${t}</time><span>${x}</span></li>`).join('');
+ $('#lock').innerHTML=st.pending?`<div class="lock"><b>${ico('lock')}This part shows the ending</b><p>The curtain stays at 1:28 until you ask.</p><div class="btns"><button class="main" id="unlock">Show the ending</button><button class="quiet" id="stay">Keep it hidden</button></div></div>`:'';
+ if(st.pending){$('#unlock').onclick=()=>{st.unlocked=true;setStop(6);$('#handle').focus({preventScroll:true})};$('#stay').onclick=()=>{st.pending=false;render();$('#handle').focus({preventScroll:true})}}
+ ask(st.q)}
+function ask(id){st.q=id;$('#chips').innerHTML=QUESTIONS.map(q=>`<button data-q="${q.id}" aria-pressed="${q.id===id}">${q.q}</button>`).join('');
+ const hit=QUESTIONS.find(q=>q.id===id).a.filter(([s])=>s<=st.stop).at(-1);
+ $('#answer').innerHTML=hit?`${hit[1]}<small>From the story up to ${END[st.stop-1]}.</small>`:`Nothing up to ${END[st.stop-1]} answers that.<small>Move the curtain when you have watched more.</small>`}
+$('#chips').onclick=e=>{const b=e.target.closest('[data-q]');if(b){ask(b.dataset.q);$(`[data-q=${b.dataset.q}]`).focus({preventScroll:true})}};
+const reel=$('#reel'),h=$('#handle');let g=null;
+h.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);h.setPointerCapture(e.pointerId);g={o:e.clientX-fr*reel.clientWidth,x:e.clientX,t:e.timeStamp,v:0}});
+h.addEventListener('pointermove',e=>{if(!g)return;g.v=.6*g.v+.4*(e.clientX-g.x)/Math.max(1,e.timeStamp-g.t)*1000/reel.clientWidth;g.x=e.clientX;g.t=e.timeStamp;let f=(e.clientX-g.o)/reel.clientWidth;if(f<1/6)f=1/6-(1/6-f)*.3;fr=clamp(f,.08,1);place(Math.max(fr,0));if(fr>(st.stop)/6)$('#curtain').style.left=st.stop/6*100+'%'});
+const drop=()=>{if(!g)return;const v=g.v;g=null;setStop(clamp(Math.round((fr+v*.12)*6),1,6),v)};
+h.addEventListener('pointerup',drop);h.addEventListener('pointercancel',drop);
+h.addEventListener('keydown',e=>{const n={ArrowLeft:st.stop-1,ArrowRight:st.stop+1,Home:1,End:6}[e.key];if(n!==undefined){e.preventDefault();setStop(clamp(n,1,6))}});
+reel.addEventListener('click',e=>{if(e.target.closest('#handle'))return;const r=reel.getBoundingClientRect();setStop(clamp(Math.ceil((e.clientX-r.left)/r.width*6),1,6))});
+function picks(){const n=st.stop;return n<=4?[...Array(n).keys()]:[0,1,2,3].map(i=>Math.round(i*(n-1)/3))}
+function comic(){const p=picks();$('#page').className='page '+st.style;
+ $('#page').innerHTML=`<h3>Salt and Semaphore</h3>`+p.map((i,n)=>`<figure><div class="pic">${art(i)}</div><figcaption>${SCENES[i][1]}</figcaption></figure>`).join('')+`<p class="foot">Stops at ${END[st.stop-1]}. Sample captions written for previews.</p>`;
+ $$('#style button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.style));
+ $('#mdText').textContent=['# Comic: Salt and Semaphore',...p.flatMap((i,n)=>[`## Panel ${n+1}`,SCENES[i][1]]),'---','Sample captions written for previews.'].join('\n\n')}
+$('#make').onclick=()=>{$('#mdText').hidden=true;$('#md').setAttribute('aria-expanded','false');$('#md').textContent='Show as Markdown';comic();$('#comic').showModal()};
+$('#style').onclick=e=>{const b=e.target.closest('[data-s]');if(b){st.style=b.dataset.s;comic()}};
+$('#md').onclick=()=>{const t=$('#mdText');t.hidden=!t.hidden;$('#md').textContent=t.hidden?'Show as Markdown':'Hide Markdown';$('#md').setAttribute('aria-expanded',!t.hidden);if(!t.hidden)t.scrollIntoView({block:'nearest'})};
+place(fr);render();
+</script></body></html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Breakline · Next shape</title>
+<style>
+:root{--bg:#f5f7f2;--card:#fff;--up:#ebede8;--line:rgba(0,0,0,.09);--ink:#0f141a;--ink2:#5c616b;--lime:#c7fa33;--on:#0f1405;--accent:#4f7300;--good:#0a855c;--amber:#a36600;--blue:#296bcc;--glass:rgba(255,255,255,.72);--shadow:0 24px 70px rgba(30,40,20,.18);--desk:radial-gradient(900px 500px at 15% 0,#e7f5bd,transparent),radial-gradient(800px 600px at 100% 100%,#cfe0f5,transparent),#e6eadf}
+[data-theme=dark]{--bg:#0d0f14;--card:#1a1f29;--up:#242b38;--line:rgba(255,255,255,.1);--ink:#f2f5f7;--ink2:#a8b0ba;--accent:#c7fa33;--good:#33d499;--amber:#fabf24;--blue:#80b8ff;--glass:rgba(26,31,41,.74);--shadow:0 24px 80px rgba(0,0,0,.6);--desk:radial-gradient(900px 500px at 15% 0,#26330a,transparent),radial-gradient(800px 600px at 100% 100%,#10233d,transparent),#06070a}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{display:block}.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+code{font:12px/1.4 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.quiet{color:var(--ink2);font-size:13px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:var(--glass);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border-bottom:1px solid var(--line)}
+.mark{width:34px;height:34px;border-radius:10px;flex:none}
+header h1{font-size:17px;letter-spacing:-.01em}header .quiet{font-size:12px}header .grow{flex:1;min-width:0}
+.lights{display:none;gap:8px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;padding:0 12px;border-radius:22px;background:var(--up);font-size:14px;font-weight:600}
+main{display:grid;gap:14px;padding:14px 16px calc(104px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.reps{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.rep{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;text-align:left;min-width:212px;padding:8px 12px 8px 8px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.rep svg{width:44px;height:52px;border-radius:12px;background:#0d121a}.rep b{display:block;font-size:14px}.rep span{font-size:12px;color:var(--ink2)}
+.rep[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.rep.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.stage{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(#0d121a,#141c26);color:#fff;touch-action:pan-y}
+.stage>svg{width:100%;height:auto;aspect-ratio:1/1.02;max-height:62vh}
+.legend{position:absolute;left:14px;top:12px;display:grid;gap:5px;font-size:12px;font-weight:600;color:#e7ecf2}.legend span{display:flex;gap:7px;align-items:center}.dot{width:10px;height:10px;border-radius:50%}
+.stamp{position:absolute;right:12px;top:12px;padding:5px 10px;border-radius:14px;background:rgba(255,255,255,.13);font-size:12px;font-weight:700}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:900;color:var(--lime);background:rgba(5,8,12,.6)}.count[hidden]{display:none}
+.trans{display:grid;gap:8px;padding:0 14px 14px}
+.row{display:flex;align-items:center;gap:8px}.wrap{flex-wrap:wrap}
+.play{width:48px;height:48px;border-radius:50%;background:var(--lime);color:var(--on);display:grid;place-items:center;flex:none}
+input[type=range]{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--fill,var(--lime)) var(--p,50%),var(--rail,rgba(255,255,255,.2)) var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--rail,rgba(255,255,255,.2))}input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--fill,var(--lime))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.seg{display:flex;flex:1;background:rgba(255,255,255,.1);border-radius:16px;padding:3px}.seg button{flex:1;min-height:44px;border-radius:13px;font-size:13px;font-weight:650;color:#dfe5ec;padding:0 4px}.seg [aria-pressed=true]{background:var(--lime);color:var(--on)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.tile{background:var(--up);border-radius:18px;padding:12px;border:1px solid transparent;text-align:left}.tile[aria-pressed=true]{border-color:var(--accent)}
+.tile strong{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.tile em{font-style:normal;color:var(--blue);font-weight:800}.tile small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.primary{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:18px;background:var(--lime);color:var(--on);font-weight:750;box-shadow:0 4px 18px rgba(160,210,20,.3)}.primary:disabled{opacity:.5;cursor:default}
+.second{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:16px;background:var(--up);font-weight:650;font-size:15px}
+button:active{opacity:.75}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--line)}
+.cue{margin-top:8px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}.big{font-size:44px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.result{border-color:var(--good)}.meter{position:relative;height:44px;margin:8px 0 2px}.meter i{position:absolute;top:18px;height:8px;border-radius:4px}.meter b{position:absolute;top:8px;width:4px;height:28px;border-radius:2px;margin-left:-2px}
+[hidden]{display:none!important}
+dialog{border:0;padding:0;color:var(--ink);background:var(--card);width:min(720px,100vw);max-height:88vh;border-radius:26px;box-shadow:var(--shadow);overflow:auto}dialog::backdrop{background:rgba(0,0,0,.5)}
+.dh{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);z-index:1}.dh h2{flex:1;font-size:18px}
+.db{padding:14px 16px 22px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.db h3{margin:0 0 4px;font-size:13px;color:var(--ink2)}.item{overflow-wrap:anywhere;padding:9px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.item>div{min-width:0}.item b{font-size:14px}.item code{display:block}
+.tag{align-self:start;font-size:11px;font-weight:750;padding:3px 8px;border-radius:9px;background:var(--up);color:var(--amber)}.tag.v{color:var(--good)}
+@media(min-width:900px){
+ body{background:var(--desk);background-attachment:fixed;min-height:100vh;display:grid;place-items:center;padding:28px;font-size:14px}
+ .win{width:min(1240px,100%);height:min(830px,calc(100vh - 56px));min-height:620px;display:grid;grid-template-rows:auto 1fr;background:var(--bg);border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+ header{position:static;padding:9px 16px}.lights{display:flex;margin-right:8px}
+ main{grid-template-columns:220px minmax(0,1fr) 310px;grid-template-rows:minmax(0,1fr);padding:0;gap:0;min-height:0}
+ .side,.insp{overflow:auto;padding:16px;display:grid;gap:12px;align-content:start}.side{border-right:1px solid var(--line);background:color-mix(in srgb,var(--up) 60%,transparent)}.insp{border-left:1px solid var(--line)}
+ .reps{flex-direction:column;margin:0;padding:0;overflow:visible}.rep{min-width:0}
+ .mid{padding:16px;min-height:0}.stage{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}.stage>svg{height:100%;max-height:none;aspect-ratio:auto;min-height:0}
+ .bar{position:static;padding:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}.card{border-radius:18px;padding:14px}.tile strong{font-size:24px}
+}
+@media(max-width:899px){.side,.insp{display:grid;gap:14px}dialog{margin:auto 0 0;max-width:100vw;border-radius:26px 26px 0 0}}
+@media(prefers-reduced-motion:no-preference){.card,.primary{transition:opacity .2s,background .2s}}
+</style>
+<style>[hidden]{display:none!important}</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" stroke-width="4"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="3"/><path d="m15.500 11 5-3v8l-5-3"/></symbol>
+<symbol id="i-angle" viewBox="0 0 24 24"><path d="M20 19H4L15 5M11.500 19a8 8 0 0 0-2.700-6"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="5" rx="1.500"/><rect x="14" y="9.500" width="7" height="5" rx="1.500"/><rect x="14" y="16.500" width="7" height="4.500" rx="1.500"/><path d="M6.500 9v9.700H14M6.500 12H14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M7 4h10l-1.500 6 3 4h-13l3-4zM12 14v6"/></symbol>
+</defs></svg>
+<div class="win">
+<header>
+ <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+ <svg class="mark" viewBox="0 0 48 48" role="img" aria-label="Breakline"><rect width="48" height="48" fill="#0d121a"/><path d="M7 33c7-2 8-17 19-18 9-1 13 6 11 11-1-5-8-6-9-1-1 5 5 8 12 8" fill="none" stroke="#c7fa33" stroke-width="4" stroke-linecap="round"/><path d="M7 38c8 0 9-9 16-9s8 9 18 9" fill="none" stroke="#80b8ff" stroke-width="3" stroke-linecap="round"/></svg>
+ <div class="grow"><h1>Forehand</h1><div class="quiet">You vs your other rep</div></div>
+ <button hidden class="tool" id="schemaBtn" aria-haspopup="dialog"><svg class="i"><use href="#i-tree"/></svg>Schema</button>
+ <button class="tool" id="themeBtn" aria-label="Switch light or dark"><svg class="i"><use href="#i-sun"/></svg></button>
+</header>
+<main>
+ <section class="side" aria-label="Reps"><div class="eyebrow">Reps today</div><div class="reps" id="reps"></div><p class="quiet">Pick a rep to draw it in blue under the latest one. These are drawn demo reps.</p></section>
+ <section class="mid"><div class="stage" id="stage">
+  <svg id="canvas" viewBox="0 0 400 410" role="img" aria-labelledby="sum"><title id="sum"></title><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0v40" fill="none" stroke="#fff" stroke-opacity=".035"/></pattern></defs><rect width="400" height="410" fill="url(#grid)"/><path d="M36 372h328" stroke="#fff" stroke-opacity=".16" stroke-dasharray="4 6"/><g id="court" stroke="#fff" stroke-opacity=".1" fill="none"><path d="M330 372V300M330 306h60M330 318h60M330 330h60M345 300v72M362 300v72M380 300v72"/></g><g id="trail"></g><g id="figB"></g><g id="figT"></g><g id="figA"></g><g id="marks"></g></svg>
+  <div class="legend" id="legend" aria-hidden="true"></div><div class="stamp" id="stamp"></div><div class="count" id="count" hidden role="status"></div>
+  <div class="trans"><div class="row"><button class="play" id="play" aria-label="Play swing"><svg class="i"><use href="#i-play"/></svg></button><input id="scrub" type="range" min="0" max="100" value="50" aria-label="Swing position"></div>
+  <div class="seg" role="group" aria-label="Moment" id="moments"><button data-t="0">Load</button><button data-t="50">Contact</button><button data-t="100">Follow-through</button></div></div>
+ </div></section>
+ <section class="insp" aria-label="Reading">
+  <div class="card result" id="result" hidden role="status" tabindex="-1"></div>
+  <div class="card" id="reading"><div class="eyebrow">At contact</div><div class="tiles"><button class="tile" id="tElbow"></button><button class="tile" id="tKnee"></button></div><p id="line" style="font-weight:600;font-size:15px"></p><p class="quiet" style="margin-top:6px">Both skeletons lined up at the hips. Body position only, never judged.</p></div>
+  <div class="card" id="shape" hidden><div class="eyebrow">Next shape</div><div class="cue"><div class="big" id="tv"></div><p class="quiet">Elbow you want at contact. Drag the ring on the drawing, or slide.</p></div><input id="target" type="range" min="95" max="175" aria-label="Elbow angle you want at contact" style="--fill:var(--accent);--rail:var(--up)"><div class="row"><button class="second" id="half">Halfway</button><button class="second" id="cancel">Cancel</button></div></div>
+  <div class="bar"><button class="primary" id="go"></button></div>
+  <p class="quiet" id="tip">Film from behind the baseline.</p>
+ </section>
+</main></div>
+<dialog id="schemaDlg" aria-labelledby="sh"><div class="dh"><h2 id="sh">App to UI schema</h2><button class="tool" id="schemaX" aria-label="Close schema"><svg class="i"><use href="#i-x"/></svg></button></div><div class="db" id="schemaBody"></div></dialog>
+<script type="application/json" id="schema">{"app":"","screenID":"","route":"","fields":[],"actions":[],"sources":[],"design":[]}</script>
+<script>
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),media=matchMedia("(prefers-color-scheme: dark)"),root=document.documentElement;
+let theme=q.get("theme");const paint=()=>root.dataset.theme=["light","dark"].includes(theme)?theme:media.matches?"dark":"light";paint();media.addEventListener("change",paint);
+$("themeBtn").onclick=()=>{theme=root.dataset.theme==="dark"?"light":"dark";paint()};
+const LIME="#c7fa33",BLUE="#80b8ff",MINT="#5cc9a6",icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const base=(elbow,knee,lean)=>[{lean:lean-9,arm:-64,bend:-74,off:62,offBend:30,front:20,frontBend:34,back:-8,backBend:44,drop:8},{lean,arm:46,bend:180-elbow,off:-38,offBend:-70,front:31,frontBend:180-knee,back:-20,backBend:28,drop:0},{lean:lean+7,arm:112,bend:98,off:-28,offBend:-88,front:27,frontBend:26,back:-28,backBend:36,drop:-4}];
+let n=3;const reps=[{id:1,name:"Rep 1",when:"10:04",elbow:156,knee:151,lean:6},{id:2,name:"Rep 2",when:"10:09",elbow:128,knee:138,lean:12}];
+const state={now:1,other:0,t:50,playing:false,setting:false,cue:null,target:142,focus:"elbow"};
+const mix=(a,b,k)=>a+(b-a)*k,at=(r,t)=>{const k=base(r.elbow,r.knee,r.lean),s=t<50?0:1,f=(t-s*50)/50,e=f*f*(3-2*f),o={};for(const p in k[0])o[p]=mix(k[s][p],k[s+1][p],e);return o};
+const go=(p,d,l)=>{d*=Math.PI/180;return[p[0]+Math.sin(d)*l,p[1]+Math.cos(d)*l]};
+function pose(r,t){const p=at(r,t),root=[188,232+p.drop],neck=go(root,180-p.lean,92),head=go(neck,180-p.lean*1.4,31),j={root,neck,head};
+ j.rs=go(neck,-82,15);j.ls=go(neck,82,15);j.rh=[root[0]-12,root[1]];j.lh=[root[0]+12,root[1]];
+ j.re=go(j.rs,p.arm,50);j.rw=go(j.re,p.arm+p.bend,46);j.tip=go(j.rw,p.arm+p.bend+14,58);j.le=go(j.ls,p.off,44);j.lw=go(j.le,p.off-p.offBend,40);
+ j.lk=go(j.lh,p.front,66);j.la=go(j.lk,p.front-p.frontBend,68);j.rk=go(j.rh,p.back,66);j.ra=go(j.rk,p.back-p.backBend,68);return j}
+const L=(a,b)=>`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+function figure(j,c,o=1,dash){const bones=[[j.rs,j.re],[j.re,j.rw],[j.ls,j.le],[j.le,j.lw],[j.rs,j.ls],[j.rs,j.rh],[j.ls,j.lh],[j.rh,j.lh],[j.rh,j.rk],[j.rk,j.ra],[j.lh,j.lk],[j.lk,j.la]],deg=Math.atan2(j.tip[1]-j.rw[1],j.tip[0]-j.rw[0])*180/Math.PI,m=[mix(j.rw[0],j.tip[0],.78),mix(j.rw[1],j.tip[1],.78)];
+ return`<g opacity="${o}" stroke="${c}" fill="none" stroke-linecap="round" stroke-width="6.500" ${dash?'stroke-dasharray="1 10"':""}><path d="${bones.map(b=>L(...b)).join("")}"/><circle cx="${j.head[0]}" cy="${j.head[1]}" r="17" stroke-width="5"/><path d="${L(j.neck,go(j.head,0,17))}" /></g><g opacity="${o*.7}" stroke="${c}" fill="none" stroke-width="2.500"><path d="${L(j.rw,m)}"/><ellipse cx="${m[0]}" cy="${m[1]}" rx="23" ry="17" transform="rotate(${deg} ${m[0]} ${m[1]})"/><path stroke-width=".8" transform="translate(${m[0]} ${m[1]}) rotate(${deg})" d="M-20 -6H20M-22 0H22M-20 6H20M-10 -15V15M0 -17V17M10 -15V15"/></g>${dash?"":`<g fill="${c}" opacity="${o}">${["re","rw","lk","la","rk","ra","le","lw"].map(k=>`<circle cx="${j[k][0]}" cy="${j[k][1]}" r="5"/>`).join("")}</g>`}`}
+const A=()=>reps[state.now],B=()=>reps[state.other],momentName=t=>t<25?"Load":t<75?"Contact":"Follow-through";
+function draw(){const a=pose(A(),state.t),b=pose(B(),state.t),want=state.setting||state.cue!=null,T=pose({...A(),elbow:state.target},50),contact=Math.abs(state.t-50)<2;
+ $("figB").innerHTML=figure(b,BLUE,.8);$("figA").innerHTML=figure(a,LIME,state.setting?.45:1);$("figT").innerHTML=want&&contact?`<g stroke="${MINT}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 10" fill="none"><path d="${L(T.rs,T.re)+L(T.re,T.rw)}"/></g>`:"";
+ let tr="";for(let t=Math.max(0,state.t-34);t<=state.t;t+=2)tr+=(tr?"L":"M")+pose(A(),t).rw.map(v=>v.toFixed(1)).join(" ");$("trail").innerHTML=`<path d="${tr}" fill="none" stroke="${LIME}" stroke-opacity=".28" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const f=state.focus==="elbow"?a.re:a.lk;$("marks").innerHTML=state.setting?`<circle cx="${T.rw[0]}" cy="${T.rw[1]}" r="17" fill="${MINT}" fill-opacity=".25" stroke="${MINT}" stroke-width="3"/><circle cx="${T.rw[0]}" cy="${T.rw[1]}" r="30" fill="transparent" id="grab" style="cursor:grab;touch-action:none"/>`:`<circle cx="${f[0]}" cy="${f[1]}" r="19" fill="none" stroke="#ffe03d" stroke-width="2.500" opacity=".8"/>`;
+ const ang=r=>{const p=at(r,state.t);return Math.round(180-Math.abs(state.focus==="elbow"?p.bend:p.frontBend))};
+ $("stamp").textContent=`${state.focus==="elbow"?"Elbow":"Front knee"} ${ang(A())}°`;$("sum").textContent=`${A().name} in lime and ${B().name} in blue, ${momentName(state.t).toLowerCase()}. ${state.focus} ${ang(A())} and ${ang(B())} degrees.`;
+ const s=$("scrub");s.value=state.t;s.style.setProperty("--p",state.t+"%");s.setAttribute("aria-valuetext",momentName(state.t));document.querySelectorAll("#moments button").forEach(x=>x.setAttribute("aria-pressed",Math.abs(x.dataset.t-state.t)<2));
+ const g=$("grab");if(g)g.onpointerdown=grab}
+function panel(){const a=A(),b=B();$("legend").innerHTML=[[LIME,a.name+" · latest"],[BLUE,b.name],...(state.setting||state.cue!=null?[[MINT,"Shape you want"]]:[])].map(([c,t])=>`<span><i class="dot" style="background:${c}"></i>${t}</span>`).join("");
+ $("reps").innerHTML=reps.map((r,i)=>`<button class="rep ${i===state.now?"now":""}" data-i="${i}" ${i===state.now?'aria-label="'+r.name+', latest rep"':`aria-pressed="${i===state.other}"`}><svg viewBox="70 70 250 310" aria-hidden="true">${figure(pose(r,50),i===state.now?LIME:BLUE)}</svg><div><b>${r.name}</b><span>${r.elbow}° elbow · ${r.when}</span></div></button>`).reverse().join("");
+ document.querySelectorAll(".rep").forEach(x=>x.onclick=()=>{const i=+x.dataset.i;if(i!==state.now){state.other=i;render();document.querySelector(`.rep[data-i="${i}"]`).focus()}});
+ const tile=(el,k,label,x,y)=>{el.innerHTML=`<small>${label}</small><strong>${x}°</strong> <em>${y}°</em><small style="text-transform:none;letter-spacing:0;font-weight:600">${Math.abs(x-y)}° apart</small>`;el.setAttribute("aria-pressed",state.focus===k);el.setAttribute("aria-label",`${label}: ${x} degrees on the latest rep, ${y} on the other. Show on the drawing`)};
+ tile($("tElbow"),"elbow","Elbow",a.elbow,b.elbow);tile($("tKnee"),"knee","Front knee",a.knee,b.knee);
+ $("line").textContent=`Your hitting arm is ${a.elbow>=150?"almost straight":a.elbow>=120?"partly bent":"clearly bent"} at contact (${a.elbow}° at the elbow).`;
+ $("shape").hidden=!state.setting;$("reading").hidden=state.setting;$("tv").textContent=state.target+"°";const t=$("target");t.value=state.target;t.style.setProperty("--p",(state.target-95)/.8+"%");
+ $("go").innerHTML=state.setting?icon("pin")+`Keep ${state.target}° for my next rep`:state.cue!=null?icon("cam")+"Film the next rep":icon("angle")+"Set my next shape";
+ $("tip").textContent=state.cue!=null?`Cue kept: elbow near ${state.cue}° at contact. This mockup draws a demo rep and uses no camera.`:"Film from behind the baseline."}
+const render=()=>{panel();draw()};
+const aim=v=>{state.target=Math.max(95,Math.min(175,Math.round(v)));panel();draw()};
+function grab(e){e.preventDefault();const svg=$("canvas"),move=ev=>{const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse()),k=pose({...A(),elbow:state.target},50),u=Math.atan2(k.re[0]-k.rs[0],k.re[1]-k.rs[1]),w=Math.atan2(p.x-k.re[0],p.y-k.re[1]);let d=(w-u)*180/Math.PI;while(d<-180)d+=360;while(d>180)d-=360;aim(180-Math.max(0,d))},up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up)};addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up)}
+function play(on=!state.playing,done){state.playing=on;$("play").innerHTML=icon(on?"pause":"play");$("play").setAttribute("aria-label",on?"Pause swing":"Play swing");if(!on)return;if(state.t>=99)state.t=0;let last;const step=now=>{if(!state.playing)return;if(last!=null)state.t=Math.min(100,state.t+(now-last)/(Math.abs(state.t-50)<9?34:13));last=now;draw();if(state.t>=100){play(false);done?.()}else requestAnimationFrame(step)};requestAnimationFrame(step)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function film(){const want=state.cue;$("go").disabled=true;play(false);for(const c of[3,2,1]){$("count").hidden=false;$("count").textContent=c;await wait(450)}$("count").hidden=true;
+ const last=A(),off=n%2?-4:3,r={id:n,name:"Rep "+n,when:"10:"+String(9+(n-2)*4).padStart(2,"0"),elbow:Math.max(90,Math.min(178,want+off)),knee:Math.round(mix(last.knee,148,.5)),lean:9};n++;reps.push(r);state.other=state.now;state.now=reps.length-1;state.focus="elbow";state.t=0;$("result").hidden=true;render();
+ const finish=()=>{state.t=50;state.cue=null;state.target=want;const gap=Math.abs(r.elbow-want),pos=v=>(v-90)/90*100;$("result").innerHTML=`<div class="eyebrow">${r.name} measured</div><div class="cue"><div class="big">${gap}°</div><p><b>from the shape you set</b><br><span class="quiet">You wanted ${want}°. This demo rep reads ${r.elbow}°. It was ${last.elbow}° before.</span></p></div><div class="meter" role="img" aria-label="Last rep ${last.elbow} degrees, this rep ${r.elbow}, wanted ${want}"><i style="left:0;right:0;background:var(--up)"></i><i style="left:${pos(Math.min(last.elbow,r.elbow))}%;width:${pos(Math.max(last.elbow,r.elbow))-pos(Math.min(last.elbow,r.elbow))}%;background:var(--lime)"></i><b style="left:${pos(last.elbow)}%;background:var(--blue)"></b><b style="left:${pos(r.elbow)}%;background:var(--accent)"></b><b style="left:${pos(want)}%;background:#5cc9a6;height:36px;top:4px"></b></div><p class="quiet">Blue is the last rep, mint is the shape. A number, not a grade.</p>`;$("result").hidden=false;$("go").disabled=false;render();$("result").focus({preventScroll:true});$("result").scrollIntoView({block:"center"})};
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)finish();else play(true,finish)}
+$("go").onclick=()=>{if(state.setting){state.cue=state.target;state.setting=false;render()}else if(state.cue!=null)film();else{state.setting=true;state.t=50;state.focus="elbow";$("result").hidden=true;play(false);state.target=Math.round((A().elbow+B().elbow)/2);render();if(innerWidth<900)$("stage").scrollIntoView({block:"center"})}};
+$("half").onclick=()=>aim((A().elbow+B().elbow)/2);$("cancel").onclick=()=>{state.setting=false;render();$("go").focus()};$("target").oninput=e=>aim(+e.target.value);
+$("scrub").oninput=e=>{play(false);state.t=+e.target.value;draw()};$("play").onclick=()=>play();document.querySelectorAll("#moments button").forEach(x=>x.onclick=()=>{play(false);state.t=+x.dataset.t;draw()});
+$("tElbow").onclick=()=>{state.focus="elbow";render()};$("tKnee").onclick=()=>{state.focus="knee";render()};
+addEventListener("keydown",e=>{if(e.code==="Space"&&e.target===document.body){e.preventDefault();play()}});
+const S=JSON.parse($("schema").textContent),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),tag=s=>`<span class="tag ${s==="verified"?"v":""}">${s==="verified"?"Verified":"Proposed"}</span>`;
+
+$("schemaBtn").onclick=()=>$("schemaDlg").showModal();$("schemaX").onclick=()=>$("schemaDlg").close();$("schemaDlg").onclick=e=>{if(e.target===$("schemaDlg"))$("schemaDlg").close()};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rifflet: the weak bar</title>
+<style>
+:root{color-scheme:dark;--top:#0a0a09;--bottom:#1c160e;--panel:#29241c;--raised:#383026;--paper:#f7f0de;--ink:#2e261c;--accent:#f2b840;--accentText:#f2b840;--text:#f7f0de;--dim:#c3b8a3;--line:#f7f0de24;--inkDim:#6b5f4d;--late:#a8431f;--early:#1d6f6b;--good:#7fe0bd;--wood:#4a3018;--wood2:#2b1b0d}
+:root[data-look=light]{color-scheme:light;--top:#eee4cf;--bottom:#dccdb0;--panel:#fbf6ea;--raised:#eadfc8;--paper:#fffaf0;--accentText:#7a5000;--text:#2e261c;--dim:#655946;--line:#2e261c26;--good:#17654f;--wood:#a8753f;--wood2:#7c5227}
+*{box-sizing:border-box}html{background:var(--bottom)}
+body{margin:0;min-height:100vh;font:400 1rem/1.45 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:var(--text);background:linear-gradient(150deg,var(--top),var(--bottom)) fixed;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){transform:scale(.97)}
+:focus-visible{outline:3px solid var(--accentText);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 18px 10px;background:color-mix(in srgb,var(--top) 78%,transparent);backdrop-filter:blur(18px) saturate(160%)}
+header h1{margin:0;font-size:1.06rem;font-weight:800;letter-spacing:-.01em}
+header p{margin:0;font-size:.8rem;color:var(--dim)}
+header .grow{flex:1;min-width:0}
+.mark{width:34px;height:34px;flex:none}
+.tool{min-height:44px;min-width:44px;padding:0 13px;border-radius:22px;background:var(--panel);font-size:.86rem;font-weight:700;display:inline-flex;gap:7px;align-items:center;justify-content:center;border:1px solid var(--line)}
+svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:1120px;margin:auto;padding:12px 18px 40px;display:grid;gap:16px}
+.lead h2{margin:4px 0 4px;font-size:clamp(1.75rem,5vw,2.5rem);line-height:1.08;letter-spacing:-.025em;font-weight:800;text-wrap:balance}
+.lead p{margin:0;color:var(--dim);max-width:56ch}
+.sheet{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px;box-shadow:0 18px 40px #0005,inset 0 0 0 1px #2e261c1a;position:relative}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sheet .title{font:600 1.25rem/1.2 ui-serif,"New York",Georgia,serif;flex:1;min-width:0}
+.sheet .bpm{font-weight:800;font-size:.86rem;font-variant-numeric:tabular-nums}
+#pianoRoll{display:block;width:100%;height:190px;margin:10px 0 6px;overflow:visible}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bars button{min-height:44px;border-radius:10px;background:#2e261c14;font-weight:700;font-size:.86rem;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.bars small{font-weight:600;color:var(--inkDim);font-size:.74rem;font-variant-numeric:tabular-nums}
+.bars button[aria-pressed=true]{background:var(--accent);box-shadow:inset 0 0 0 2px #2e261c55}.bars button[aria-pressed=true] small{color:var(--ink)}
+.legend{font-size:.8rem;color:var(--inkDim);margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px}
+.legend i{display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+.primary,.second{min-height:50px;border-radius:14px;padding:0 18px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:1 1 auto}
+.primary{background:var(--accent);color:#2e261c}.second{background:var(--raised);color:var(--text)}
+.side>.controls .second{background:var(--panel);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+.card{background:var(--panel);border-radius:18px;padding:16px;border:1px solid var(--line)}
+.card h3{margin:0 0 2px;font-size:1.3rem;line-height:1.2;letter-spacing:-.015em;font-weight:800}
+.card p{margin:4px 0 0;color:var(--dim)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:14px 0;border-block:1px solid var(--line)}
+.metrics div{padding:10px 8px 10px 0}.metrics div+div{padding-left:12px;border-left:1px solid var(--line)}
+.metrics dt{font-size:.8rem;color:var(--dim);font-weight:600}.metrics dd{margin:0;font-weight:800;font-size:1.12rem;font-variant-numeric:tabular-nums}
+.drill{display:grid;grid-template-columns:128px 1fr;gap:16px;align-items:center}
+.drill svg{width:128px;height:212px}
+#pendulum{transform-origin:64px 176px}
+.rungs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.rungs li{display:flex;align-items:center;gap:9px;min-height:30px;font-variant-numeric:tabular-nums;color:var(--dim);font-weight:600}
+.rungs li[aria-current]{color:var(--text);font-weight:800}.rungs li.done{color:var(--good)}
+.rungs b{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;flex:none}
+.rungs li.done b:after{content:"";width:8px;height:4px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+.rungs li[aria-current] b:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accentText)}
+.keys{position:relative;height:188px;border-radius:6px 6px 14px 14px;padding:17px 10px 10px;background:linear-gradient(var(--wood),var(--wood2));box-shadow:0 14px 30px #0006,inset 0 1px #fff3}
+.keys:before{content:"";position:absolute;left:10px;right:10px;top:11px;height:7px;background:repeating-linear-gradient(90deg,#8d2226 0 3px,#7a1b20 3px 6px);border-radius:2px;z-index:2}
+#pianoScene{position:relative;height:100%;display:flex;gap:2px}
+.w{flex:1;border-radius:0 0 8px 8px;background:linear-gradient(#e9e1d0,#fffdf7 22%,#f6efdf);color:#2e261c;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px;padding:0 0 9px;font-weight:800;box-shadow:inset 0 -5px #d8ccb3,inset 0 0 0 1px #0002;touch-action:none;font-size:.95rem}
+.w small{font-size:.75rem;color:#6b5f4d;font-weight:600}
+.w.next{box-shadow:inset 0 -5px #a87716,inset 0 0 0 3px #a87716}
+.w.down,.w:active{background:linear-gradient(#d99f2b,var(--accent));transform:none!important;box-shadow:inset 0 -2px #a87716}
+.b{position:absolute;top:0;width:7.6%;height:58%;background:linear-gradient(100deg,#3b332b,#12100d 55%);border-radius:0 0 5px 5px;box-shadow:0 4px 6px #0007,inset 0 -5px #2b251e;transform:translateX(-50%);pointer-events:none}
+#statusText{min-height:1.5em;margin:0;font-weight:700;color:var(--accentText)}
+.side{display:grid;gap:16px;align-content:start}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);width:min(760px,calc(100vw - 24px));max-height:86vh;padding:0;overflow:auto}
+dialog::backdrop{background:#0009}
+.dhead{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:12px 18px;z-index:1}
+.dhead h2{margin:0;font-size:1.2rem}.dbody{padding:0 18px 22px}.dbody h3{margin:20px 0 4px;font-size:1rem}
+.entry{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:.88rem}
+.entry code{font:500 .82rem/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.entry span{color:var(--dim);grid-column:1}
+.tag{font-size:.78rem;font-weight:800;align-self:start;color:var(--accentText)}.tag.verified{color:var(--good)}
+[hidden]{display:none!important}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:22px;padding-top:22px}.lead{grid-column:1/-1}.keys{height:226px}#pianoRoll{height:230px}.controls .primary,.controls .second{flex:0 1 auto}}
+@media(max-width:420px){.hideS{display:none}.drill{grid-template-columns:104px 1fr}.drill svg{width:104px;height:180px}}
+@media(prefers-reduced-transparency:reduce){header{backdrop-filter:none;background:var(--top)}}
+</style>
+<style>[hidden]{display:none!important}</style></head>
+<body>
+<header>
+  <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#f2b840"/><path d="M6 27V9h22v18z" fill="#fffaf0"/><path d="M13.3 9v18M20.6 9v18" stroke="#2e261c" stroke-width="1.2"/><path d="M11 9h4.6v10H11zM18.3 9h4.6v10h-4.6z" fill="#2e261c"/></svg>
+  <div class="grow"><h1>Rifflet</h1><p class="hideS">Practice</p></div>
+  <button class="tool" id="appearanceButton" aria-label="Switch between light and dark"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/></svg></button>
+  <button hidden class="tool" id="schemaButton"><svg class="i" viewBox="0 0 24 24"><path d="M9 4c-4 0-1 7-5 8 4 1 1 8 5 8M15 4c4 0 1 7 5 8-4 1-1 8-5 8"/></svg>Schema</button>
+</header>
+<main>
+  <section class="lead"><h2 id="practiceHeadline">Find the bar that trips you up</h2><p id="leadText">Play the riff once. Rifflet finds your loosest bar, slows only that one down, and brings it back up to speed.</p></section>
+  <div class="side">
+    <section class="sheet" id="fourBarRiffCard" aria-label="Your four-bar riff">
+      <div class="row"><span class="title">Lamplight Walk</span><span class="bpm" id="bpmLabel">92 BPM</span></div>
+      <svg id="pianoRoll" role="img" aria-label="Notes in the riff"></svg>
+      <div class="bars" id="bars"></div>
+      <p class="legend" id="legend" hidden><span><i style="background:#2e261c33"></i>Written</span><span><i style="background:var(--late)"></i>You, late</span><span><i style="background:var(--early)"></i>You, early</span><span>Gaps are drawn 4 times wider</span></p>
+    </section>
+    <p id="statusText" role="status"></p>
+    <div class="keys"><div id="pianoScene" role="group" aria-label="Piano, C4 to C5"></div></div>
+    <div class="controls">
+      <button class="second" id="playRiffButton"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span>Hear it</span></button>
+      <button class="primary" id="startTakeButton"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg><span>Play a take</span></button>
+      <button class="second" id="sampleTakeButton"><span>Use a sample take</span></button>
+    </div>
+  </div>
+  <div class="side" id="coach">
+    <section class="card" id="emptyCard"><svg viewBox="0 0 300 96" width="100%" height="96" aria-hidden="true"><g fill="none" stroke="currentColor" opacity=".35"><path d="M8 26h284M8 38h284M8 50h284M8 62h284M8 74h284"/></g><g fill="var(--accent)"><ellipse cx="60" cy="62" rx="8" ry="6" transform="rotate(-18 60 62)"/><ellipse cx="112" cy="50" rx="8" ry="6" transform="rotate(-18 112 50)"/><ellipse cx="182" cy="38" rx="8" ry="6" transform="rotate(-18 182 38)"/><ellipse cx="240" cy="56" rx="8" ry="6" transform="rotate(-18 240 56)"/></g><path d="M67 60V24M119 48V14M189 36V6M247 54V18" stroke="var(--accent)" stroke-width="2.4"/></svg><h3>No take yet</h3><p>Follow the outlined key. On a Mac keyboard, use A to K. Your own pulse is the ruler, so you don't need to match a click.</p></section>
+    <section class="card" id="takeCoachCard" hidden aria-live="polite"><div class="row"><h3 id="ratingTitle" style="flex:1"></h3></div><p id="coachTip"></p><dl class="metrics"><div><dt>Pace</dt><dd id="mPace"></dd></div><div><dt>Steadiness</dt><dd id="mSteady"></dd></div><div><dt>Wrong keys</dt><dd id="mWrong"></dd></div></dl><button class="primary" id="practiseWeakBarButton" style="width:100%"></button></section>
+    <section class="card" id="weakBarLadder" hidden>
+      <div class="drill"><svg viewBox="0 0 128 212" aria-hidden="true"><defs><linearGradient id="wd" x2="1"><stop stop-color="#8b5a2b"/><stop offset=".5" stop-color="#b57a3d"/><stop offset="1" stop-color="#6d431e"/></linearGradient></defs><path d="M45 14h38l31 178H14z" fill="url(#wd)"/><path d="M52 28h24l20 132H32z" fill="#f7f0de"/><g id="tempoMarks" font-size="10" font-weight="700" fill="#6b5f4d" font-family="system-ui"></g><g id="pendulum"><path d="M64 176V34" stroke="#2e261c" stroke-width="2.6"/><g id="weight"><path d="M53 -8h22l-4 17H57z" fill="#f2b840" stroke="#2e261c" stroke-width="1.4"/><circle cy="0" cx="64" r="2" fill="#2e261c"/></g></g><path d="M22 160h84l8 32H14z" fill="url(#wd)"/><circle cx="64" cy="176" r="5" fill="#f2b840" stroke="#2e261c"/><rect x="18" y="192" width="18" height="8" rx="3" fill="#4a3018"/><rect x="92" y="192" width="18" height="8" rx="3" fill="#4a3018"/></svg>
+      <div><h3 id="ladderTitle"></h3><p id="ladderHint"></p><ol class="rungs" id="rungs"></ol></div></div>
+      <div class="controls" style="margin-top:14px"><button class="second" id="hearBarButton">Hear the bar</button><button class="second" id="samplePassButton">Use a sample pass</button></div>
+    </section>
+    <section class="card" id="weakBarResult" hidden aria-live="polite"><h3 id="resultTitle"></h3><svg id="beforeAfter" width="100%" height="112" role="img"></svg><p id="resultText"></p><button class="primary" id="playAgainButton" style="width:100%;margin-top:14px">Play the whole riff again</button></section>
+  </div>
+</main>
+<dialog id="schemaSheet" aria-labelledby="schemaTitle"><div class="dhead"><h2 id="schemaTitle">Schema</h2><button class="tool" id="schemaClose">Done</button></div><div class="dbody" id="schemaBody"></div></dialog>
+<script type="application/json" id="schema">{"app":"","screenID":"","route":"","fields":[],"actions":[],"sources":[],"design":[]}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),still=matchMedia("(prefers-reduced-motion:reduce)");
+const TEMPO=92,WHITE=[[60,"C","A"],[62,"D","S"],[64,"E","D"],[65,"F","F"],[67,"G","G"],[69,"A","H"],[71,"B","J"],[72,"C","K"]];
+const STEPS=[[0,60,1],[1,64,1],[2,67,2],[4,69,1],[5,67,1],[6,64,2],[8,65,1.5],[9.5,69,1],[10.5,72,1.5],[12,71,1],[13,67,1],[14,60,2]].map(([beat,midi,len])=>({beat,midi,len,bar:Math.floor(beat/4)}));
+const name=m=>WHITE.find(w=>w[0]===m)[1];
+const secs=(beats,tempo)=>beats*60/tempo;
+function fit(p){const n=p.length,mx=p.reduce((s,q)=>s+q.x,0)/n,my=p.reduce((s,q)=>s+q.y,0)/n,sxx=p.reduce((s,q)=>s+(q.x-mx)**2,0);if(n<2||sxx<1e-9)return null;const slope=p.reduce((s,q)=>s+(q.x-mx)*(q.y-my),0)/sxx;return{slope,at:x=>my+slope*(x-mx)}}
+function judge(steps,times,tempo,wrong){
+  const p=steps.map((s,i)=>({x:secs(s.beat-steps[0].beat,tempo),y:times[i]-times[0],step:i,bar:s.bar})),line=fit(p);
+  if(p.length<3||!line||line.slope<=.2||line.slope>=5)return null;
+  const off=p.map(q=>(q.y-line.at(q.x))*1000),rms=a=>Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length),steady=Math.round(rms(off));
+  let w=off.reduce((b,v,i)=>Math.abs(v)>Math.abs(off[b])?i:b,0);
+  const bars=[...new Set(p.map(q=>q.bar))].map(b=>({bar:b,ms:Math.round(rms(off.filter((_,i)=>p[i].bar===b)))}));
+  return{off,steady,bars,wrong,bpm:Math.round(tempo/line.slope),pace:line.slope>1.1?"slower":line.slope<.9?"faster":"onTempo",worst:Math.abs(off[w])>=80?{step:w+1,ms:Math.round(off[w])}:null,rating:steady<=60?"locked":steady<=120?"steady":"uneven"};
+}
+
+let ctx,playing=[],state={mode:"idle",bar:null,report:null,times:[],wrong:0,rung:0,ladder:[],passes:0,last:null};
+function sound(midi,when=0,len=.5){try{ctx??=new(window.AudioContext||webkitAudioContext)();ctx.resume();const t=ctx.currentTime+when,g=ctx.createGain(),f=440*2**((midi-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+len+.5);g.connect(ctx.destination);for(const[h,v,type]of[[1,1,"triangle"],[2,.28,"sine"],[3,.1,"sine"]]){const o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.value=f*h;a.gain.value=v;o.connect(a).connect(g);o.start(t);o.stop(t+len+.6)}return g}catch{}}
+function stop(){playing.forEach(clearTimeout);playing=[];document.querySelectorAll(".w.down").forEach(k=>k.classList.remove("down"));swing(0);$("playRiffButton").querySelector("span").textContent="Hear it"}
+function press(midi,ms=180){const k=$("key-"+midi);k.classList.add("down");setTimeout(()=>k.classList.remove("down"),ms)}
+function play(steps,tempo,done){stop();const t0=steps[0].beat;swing(tempo);for(const s of steps){const at=secs(s.beat-t0,tempo);playing.push(setTimeout(()=>{sound(s.midi,0,secs(s.len,tempo)*.7);press(s.midi,secs(s.len,tempo)*600);mark(STEPS.indexOf(s))},at*1000))}const e=steps.at(-1);playing.push(setTimeout(()=>{stop();mark(null);done?.()},secs(e.beat+e.len-t0,tempo)*1000))}
+let swingAnim;function swing(tempo){swingAnim?.cancel();swingAnim=null;if(tempo&&!still.matches)swingAnim=$("pendulum").animate([{transform:"rotate(-13deg)"},{transform:"rotate(13deg)"}],{duration:60000/tempo,iterations:Infinity,direction:"alternate",easing:"ease-in-out"})}
+let marked=null;function mark(i){marked=i;roll()}
+
+function roll(){
+  const svg=$("pianoRoll"),W=svg.clientWidth||320,H=svg.clientHeight||190,L=20,X=b=>L+b/16*(W-L-4),lo=59,Y=m=>H-16-(m-lo)/14*(H-34),r=state.report,drill=state.mode==="drill";
+  let s="";
+  for(const m of[60,64,67,71])s+=`<path d="M${L} ${Y(m)}H${W}" stroke="#2e261c" stroke-opacity=".13"/><text x="0" y="${Y(m)+4}" font-size="12" font-weight="700" fill="#6b5f4d">${name(m)}</text>`;
+  if(state.bar!=null)s+=`<rect x="${X(state.bar*4)-2}" y="2" width="${(W-L-4)/4}" height="${H-6}" rx="8" fill="#f2b840" fill-opacity=".28"/>`;
+  for(let b=0;b<=4;b++)s+=`<path d="M${X(b*4)-2} 4V${H-6}" stroke="#2e261c" stroke-opacity="${b%4?.28:.6}" stroke-width="${b%4?1:1.6}"/>`;
+  STEPS.forEach((n,i)=>{const x=X(n.beat),y=Y(n.midi),w=Math.max(12,(W-L)/16*n.len-5),dim=drill&&n.bar!==state.bar?.3:1;
+    s+=`<g opacity="${dim}"><rect x="${x}" y="${y-6}" width="${w}" height="12" rx="6" fill="#2e261c" fill-opacity="${r?.2:marked===i?1:.72}"/>`;
+    if(marked===i)s+=`<circle cx="${x+6}" cy="${y}" r="10" fill="none" stroke="#a87716" stroke-width="3"/>`;
+    if(r){const o=r.off[i],dx=Math.max(-26,Math.min(26,o/1000*TEMPO/60*(W-L)/16*4)),c=Math.abs(o)<30?"#2e261c":o>0?"var(--late)":"var(--early)";s+=`<path d="M${x+6} ${y}h${dx}" stroke="${c}" stroke-width="2"/><ellipse cx="${x+6+dx}" cy="${y}" rx="7" ry="5.4" transform="rotate(-18 ${x+6+dx} ${y})" fill="${c}"/>`}
+    s+="</g>"});
+  svg.innerHTML=s;svg.setAttribute("aria-label",r?`Your take. Loosest bar: ${weak().bar+1}.`:"Twelve notes in four bars");
+}
+const weak=()=>state.report.bars.reduce((a,b)=>b.ms>a.ms?b:a);
+function say(t){$("statusText").textContent=t}
+function expected(){if(state.mode==="take")return STEPS[state.times.length];if(state.mode==="drill")return barSteps()[state.times.length]}
+const barSteps=()=>STEPS.filter(s=>s.bar===state.bar);
+function render(){
+  const{mode,report:r}=state;
+  document.querySelectorAll(".w").forEach(k=>k.classList.toggle("next",expected()?.midi===+k.dataset.midi));
+  $("bars").innerHTML=[0,1,2,3].map(b=>`<button id="riffBar-${b+1}" data-bar="${b}" aria-pressed="${state.bar===b}">Bar ${b+1}<small>${r?r.bars[b].ms+" ms":["C","Am","F","G"][b]}</small></button>`).join("");
+  $("legend").hidden=!r;$("emptyCard").hidden=mode==="judged"||mode==="drill"||mode==="done";$("takeCoachCard").hidden=mode!=="judged";$("weakBarLadder").hidden=mode!=="drill";$("weakBarResult").hidden=mode!=="done";
+  $("startTakeButton").querySelector("span").textContent=mode==="take"?"Restart take":r?"New take":"Play a take";
+  const tempo=mode==="drill"?state.ladder[state.rung]:TEMPO;$("bpmLabel").textContent=tempo+" BPM";
+  if(mode==="judged"){const b=weak(),w=r.worst;$("ratingTitle").textContent={locked:w?`Locked in, except bar ${b.bar+1}`:"Locked in",steady:"Nearly there",uneven:"One bar is loose"}[r.rating];$("coachTip").textContent=w?`Note ${w.step} came ${Math.abs(w.ms)} ms ${w.ms>0?"late":"early"}. Bar ${b.bar+1} wanders most.`:`No note strays far. Bar ${b.bar+1} has the most room to tighten.`;$("mPace").textContent=r.bpm+" BPM";$("mSteady").textContent="±"+r.steady+" ms";$("mWrong").textContent=r.wrong;$("practiseWeakBarButton").textContent=`Practise bar ${state.bar+1} at ${Math.round(TEMPO*.75)} BPM`}
+  if(mode==="drill"){$("ladderTitle").textContent=`Bar ${state.bar+1}, slowly`;$("ladderHint").textContent="Play it cleanly to move up.";$("rungs").innerHTML=state.ladder.map((t,i)=>`<li id="ladderRung-${t}" class="${i<state.rung?"done":""}" ${i===state.rung?'aria-current="step"':""}><b></b>${t} BPM</li>`).join("");
+    const y=t=>146-(92-t)/23*88;$("tempoMarks").innerHTML=state.ladder.map(t=>`<path d="M${50} ${y(t)}h8" stroke="#6b5f4d"/>${t===tempo?"":`<text x="70" y="${y(t)+3.5}">${t}</text>`}`).join("");$("weight").style.transition=still.matches?"none":"transform .4s cubic-bezier(.2,.8,.2,1)";$("weight").style.transform=`translateY(${y(tempo)}px)`}
+  if(mode==="done"){const a=state.before,b=state.last.steady;$("resultTitle").textContent=`Bar ${state.bar+1} is back up to ${TEMPO} BPM`;$("resultText").textContent=`Its wobble went from ${a} ms to ${b} ms, in ${state.passes} ${state.passes===1?"pass":"passes"}${state.sampled?", using sample passes":""}. Now hear whether it holds inside the riff.`;
+    const m=Math.max(a,b,60),W=$("beforeAfter").clientWidth||300,bar=(v,y,l,c)=>`<text x="0" y="${y-6}" font-size="13" font-weight="700" fill="currentColor">${l}</text><rect y="${y}" width="${Math.max(6,v/m*(W-70))}" height="14" rx="7" fill="${c}"/><text x="${Math.max(6,v/m*(W-70))+8}" y="${y+12}" font-size="13" font-weight="800" fill="currentColor">${v} ms</text>`;$("beforeAfter").innerHTML=bar(a,28,"First take","var(--dim)")+bar(b,78,"Last pass","var(--accent)");$("beforeAfter").setAttribute("aria-label",`First take ${a} ms, last pass ${b} ms`)}
+  roll();
+}
+function reveal(id){if(innerWidth<900)$(id).scrollIntoView({block:"nearest",behavior:still.matches?"auto":"smooth"})}
+function startTake(){stop();Object.assign(state,{mode:"take",times:[],wrong:0,report:null,bar:null});say("Start whenever you like. First note: C.");render()}
+function finishTake(){const r=judge(STEPS,state.times,TEMPO,state.wrong);if(!r){say("That take was too uneven to read. Try again.");state.mode="idle";state.times=[];return render()}state.report=r;state.mode="judged";state.bar=weak().bar;state.before=weak().ms;say(`Take read. Bar ${state.bar+1} is the loosest.`);render();reveal("takeCoachCard")}
+function startDrill(){stop();const lo=Math.round(TEMPO*.75);Object.assign(state,{mode:"drill",before:state.report.bars[state.bar].ms,times:[],wrong:0,rung:0,passes:0,sampled:false,ladder:[lo,Math.round(lo+(TEMPO-lo)/3),Math.round(lo+(TEMPO-lo)*2/3),TEMPO]});say(`Play ${barSteps().map(s=>name(s.midi)).join(", ")}.`);render();reveal("weakBarLadder")}
+function finishPass(){const t=state.ladder[state.rung],r=judge(barSteps(),state.times,t,state.wrong);state.passes++;state.times=[];const wrong=state.wrong;state.wrong=0;
+  if(r&&r.rating==="locked"&&r.pace==="onTempo"&&!wrong){state.last=r;if(++state.rung===state.ladder.length){state.rung--;state.mode="done";say("All four tempos are clean.")}else say(`Clean. Up to ${state.ladder[state.rung]} BPM.`)}
+  else say(wrong?"A wrong key slipped in. Same tempo again.":!r?"Too uneven to read. Same tempo again.":r.pace!=="onTempo"?`You played ${r.bpm} BPM. Aim for ${t}.`:`Off by ${r.steady} ms. Same tempo again.`);render();if(state.mode==="done")reveal("weakBarResult")}
+function key(midi){sound(midi);press(midi);const e=expected();if(!e)return;if(midi!==e.midi){state.wrong++;say(`That was ${name(midi)}. Next is ${name(e.midi)}.`);return}
+  state.times.push(performance.now()/1000);const all=state.mode==="take"?STEPS:barSteps();if(state.times.length===all.length)state.mode==="take"?finishTake():finishPass();else{say(`${state.times.length} of ${all.length}. Next: ${name(expected().midi)}`);render()}}
+const sampleOff=[0,12,-10,8,-14,15,40,250,150,10,-12,6];
+
+$("pianoScene").innerHTML=WHITE.map(([m,n,k])=>`<button class="w" id="key-${m}" data-midi="${m}" aria-label="${n}${m===72?" high":""}">${n}<small class="hideS">${k}</small></button>`).join("")+[1,2,4,5,6].map(i=>`<span class="b" style="left:${i*12.5}%"></span>`).join("");
+$("pianoScene").addEventListener("pointerdown",e=>{const k=e.target.closest(".w");if(k){e.preventDefault();k.focus({preventScroll:true});key(+k.dataset.midi)}});
+$("pianoScene").addEventListener("click",e=>{if(e.detail===0){const k=e.target.closest(".w");if(k)key(+k.dataset.midi)}});
+addEventListener("keydown",e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||$("schemaSheet").open)return;const w=WHITE.find(w=>w[2]===e.key.toUpperCase());if(w)key(w[0])});
+$("startTakeButton").onclick=startTake;
+$("sampleTakeButton").onclick=()=>{startTake();state.times=STEPS.map((s,i)=>secs(s.beat,TEMPO)*1.03+sampleOff[i]/1000);finishTake()};
+$("playRiffButton").onclick=()=>{if(playing.length){stop();return mark(null)}play(STEPS,TEMPO);$("playRiffButton").querySelector("span").textContent="Stop"};
+$("practiseWeakBarButton").onclick=startDrill;
+$("hearBarButton").onclick=()=>play(barSteps(),state.ladder[state.rung]);
+$("samplePassButton").onclick=()=>{stop();const t=state.ladder[state.rung],wob=[0,[38,30,22,14][state.rung]/1000,0];state.times=barSteps().map((s,i)=>secs(s.beat-state.bar*4,t)+wob[i]);state.wrong=0;state.sampled=true;finishPass()};
+$("playAgainButton").onclick=()=>{startTake();scrollTo({top:0,behavior:still.matches?"auto":"smooth"})};
+$("bars").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=+b.dataset.bar;if(state.mode==="judged"){state.bar=n;render();$("riffBar-"+(n+1)).focus()}else if(state.mode==="idle"){state.bar=n;render();play(STEPS.filter(s=>s.bar===n),TEMPO);$("riffBar-"+(n+1)).focus()}};
+const root=document.documentElement,setLook=l=>root.dataset.look=l;setLook(matchMedia("(prefers-color-scheme:light)").matches?"light":"dark");
+$("appearanceButton").onclick=()=>setLook(root.dataset.look==="light"?"dark":"light");
+const schema=JSON.parse($("schema").textContent),esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const entry=(a,b,s)=>`<div class="entry"><code>${esc(a)}</code><b class="tag ${s}">${s}</b><span>${esc(b)}</span></div>`;
+
+$("schemaButton").onclick=()=>$("schemaSheet").showModal();$("schemaClose").onclick=()=>$("schemaSheet").close();
+addEventListener("resize",roll);render();
+</script>
+</body>
+</html>

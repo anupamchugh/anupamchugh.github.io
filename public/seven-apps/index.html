@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven apps</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23e5432d'/%3E%3Cpath d='M10 9h12L14 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--table:light-dark(#d9dcda,#1b1d1e);--card:light-dark(#f3f4f2,#2a2d2e);--ink:light-dark(#191b1b,#f0f1ee);--soft:light-dark(#4d5453,#aab1af);--line:light-dark(#bcc2bf,#414647);--red:light-dark(#c22f1b,#ff8a75);--bezel:#0c0d0e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--table);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
+button,a.full{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+header{display:flex;align-items:center;gap:8px 18px;padding:14px clamp(16px,3vw,44px);flex-wrap:wrap}
+#home{border:0;background:none;padding:8px 0;font-weight:750;font-size:19px;letter-spacing:-.03em;min-height:44px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+nav button{border:0;background:none;border-radius:10px;padding:0 13px;min-height:44px;white-space:nowrap;color:var(--soft)}
+nav button:hover{color:var(--ink)}nav [aria-current]{background:var(--ink);color:var(--table);font-weight:600}nav [aria-current]:hover{color:var(--table)}
+main{flex:1;display:flex;flex-direction:column;min-height:0;padding:0 clamp(16px,3vw,44px) 26px}
+h1{font-size:clamp(38px,6vw,84px);line-height:.95;letter-spacing:-.055em;font-weight:760;margin:clamp(14px,3.4vw,44px) 0 12px}
+.lede{margin:0 0 clamp(24px,3.4vw,44px);max-width:54ch;color:var(--soft);font-size:18px;text-wrap:pretty}
+#wall{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px clamp(10px,1.3vw,20px);list-style:none;margin:0;padding:0}
+#wall li{position:relative;min-width:0;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#wall li:hover{transform:translateY(-6px)}
+.phone{position:relative;aspect-ratio:390/844;border-radius:9%/4.2%;overflow:hidden;background:var(--card);box-shadow:0 0 0 4px var(--bezel),0 14px 26px -12px #0006}
+.phone iframe{width:390px;height:844px}iframe{border:0;background:var(--card);transform-origin:0 0;display:block}
+.open{position:static;display:block;width:100%;border:0;background:none;text-align:left;padding:14px 0 0;font-weight:680;font-size:17px;letter-spacing:-.02em;min-height:44px}
+.open::after{content:"";position:absolute;inset:0;z-index:2}
+.open small{display:block;font-weight:400;font-size:14px;letter-spacing:0;color:var(--soft);line-height:1.35;margin-top:2px}
+.absent{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;background:var(--card);color:var(--soft);font-size:14px}
+.bar{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:6px 0 16px}
+.bar h2{font-size:27px;letter-spacing:-.04em;margin:0;line-height:1.1}.bar p{margin:3px 0 0;color:var(--soft);font-size:15px}.bar>div:first-child{flex:1;min-width:220px}
+.size{display:flex;background:var(--card);border-radius:12px;padding:3px}.size button{border:0;background:none;border-radius:9px;min-height:44px;padding:0 16px}.size [aria-pressed=true]{background:var(--ink);color:var(--table);font-weight:600}
+a.full{display:inline-flex;align-items:center;min-height:50px;padding:0 18px;border-radius:12px;background:var(--red);color:light-dark(#fff,#260a05);font-weight:650;text-decoration:none}
+#stage{position:relative;flex:1;min-height:560px}
+#frame{position:absolute;left:50%;top:0;overflow:hidden;background:var(--card);box-shadow:0 0 0 7px var(--bezel),0 26px 50px -22px #0009;margin-top:7px}
+#frame.phoneview{border-radius:34px}#frame.macview{border-radius:12px}
+footer{padding:0 clamp(16px,3vw,44px) 22px;color:var(--soft);font-size:14px}
+@media(max-width:1100px){#wall{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){header{padding-bottom:6px}#home{width:100%;text-align:left;padding:0}nav{flex-basis:100%;margin:0 -16px;padding:0 16px}#wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.bar{gap:12px}.bar>div:first-child{flex-basis:100%}a.full{flex:1;justify-content:center}#stage{flex:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><button id="home" type="button">Seven apps</button><nav aria-label="Apps"></nav></header>
+<main>
+  <section id="all"><h1>Seven apps, seven ideas.</h1><p class="lede">Pick one and use it. Each is an HTML concept with made-up data, not the shipped app.</p><ul id="wall"></ul></section>
+  <section id="one" hidden style="display:flex;flex-direction:column;flex:1">
+    <div class="bar"><div><h2 id="name"></h2><p id="about"></p></div>
+      <div class="size" role="group" aria-label="Preview size"><button type="button" data-size="phone">Phone</button><button type="button" data-size="mac">Mac</button></div>
+      <a class="full" id="full" target="_blank" rel="noopener">Open full page</a></div>
+    <div id="stage"><div id="frame"></div></div>
+  </section>
+</main>
+<footer>HTML concepts. All data is simulated, and nothing is sent anywhere.</footer>
+<script>
+const APPS = [
+  ['rifflet', 'Rifflet', 'Find the weak bar in a riff and practise it slowly'], ['echohunt', 'EchoHunt', 'Find a path of songs between two you pick'], ['breakline', 'Breakline', 'Compare two swings and set your next shape'], ['docpolish', 'DocPolish', 'Make a safe copy that suits who gets it'],
+  ['wearover', 'Wearover', 'Keep one piece and restyle the rest'], ['screenroom', 'ScreenRoom', 'Set where you stopped and avoid spoilers'], ['duet', 'Duet', 'Tie secret signals, then see where they meet']
+].map(([id, name, about]) => ({ id, name, about, file: id + '.html' }))
+const SIZES = { phone: [390, 844], mac: [1280, 800] }
+const $ = id => document.getElementById(id), nav = document.querySelector('nav')
+const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n }
+const preview = a => el('iframe', { src: a.file, title: a.name + ' concept' })
+let shown = ''
+
+for (const a of APPS) {
+  nav.append(el('button', { type: 'button', textContent: a.name, onclick: () => go(a.id) }))
+  const f = preview(a), phone = el('div', { className: 'phone' }, f)
+  f.tabIndex = -1; phone.inert = true
+  $('wall').append(el('li', {}, phone, el('button', { className: 'open', type: 'button', onclick: () => go(a.id) }, a.name, el('small', { textContent: a.about }))))
+  a.phone = phone
+  if (location.protocol !== 'file:') fetch(a.file, { method: 'HEAD' }).then(r => { if (!r.ok) phone.replaceChildren(el('p', { className: 'absent', textContent: 'This page is not here yet.' })) }).catch(() => {})
+}
+new ResizeObserver(() => APPS.forEach(a => { const f = a.phone.querySelector('iframe'); if (f && a.phone.clientWidth) f.style.transform = `scale(${a.phone.clientWidth / 390})` })).observe($('wall'))
+
+const size = () => { const s = location.hash.split('/')[1]; return SIZES[s] ? s : matchMedia('(max-width:680px)').matches ? 'phone' : sizeKept }
+let sizeKept = 'phone'
+const go = (id, s = size()) => { location.hash = id ? id + '/' + s : '' }
+
+function fit() {
+  if ($('one').hidden) return
+  const s = size(), [w, h] = SIZES[s], stage = $('stage'), f = $('frame').querySelector('iframe'), narrow = matchMedia('(max-width:680px)').matches
+  const k = Math.min(1, (stage.clientWidth - 14) / w, narrow ? 1 : (stage.clientHeight - 14) / h)
+  $('frame').className = s + 'view'
+  Object.assign($('frame').style, { width: w * k + 'px', height: h * k + 'px', marginLeft: -w * k / 2 + 'px' })
+  Object.assign(f.style, { width: w + 'px', height: h + 'px', transform: `scale(${k})` })
+  stage.style.height = narrow ? h * k + 16 + 'px' : ''; stage.style.minHeight = narrow ? '0' : ''
+}
+function show() {
+  const a = APPS.find(x => x.id === location.hash.slice(1).split('/')[0])
+  $('all').hidden = !!a; $('one').hidden = !a
+  nav.querySelectorAll('button').forEach((b, i) => { if (APPS[i] === a) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ block: 'nearest', inline: 'center' }) } else b.removeAttribute('aria-current') })
+  document.title = a ? a.name + ' · Seven apps' : 'Seven apps'
+  if (!a) { shown = ''; $('frame').replaceChildren(); return }
+  sizeKept = size()
+  document.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === sizeKept))
+  if (shown !== a.id) { shown = a.id; $('name').textContent = a.name; $('about').textContent = a.about; $('full').href = a.file; $('frame').replaceChildren(preview(a)); scrollTo(0, 0) }
+  fit()
+}
+document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => go(shown, b.dataset.size))
+$('home').onclick = () => go('')
+addEventListener('hashchange', show); new ResizeObserver(fit).observe($('stage'))
+show()
+</script>
+</html>

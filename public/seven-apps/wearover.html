@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><title>Wearover: keep one, restyle the rest</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:var(--ground);color:var(--ink);min-height:100dvh;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation;transition:transform .12s ease-out,background-color .2s,color .2s,border-color .2s,opacity .2s}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{cursor:default;opacity:.42}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.015em;line-height:1.15}
+p{text-wrap:pretty}
+svg{display:block}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;min-height:56px;padding:max(6px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));background:var(--glass);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
+.bar .name{display:flex;align-items:center;gap:9px;margin-right:auto;font-weight:650;min-width:0}
+.bar .name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;font-size:15px;font-weight:600;background:var(--control);color:var(--ink)}
+.tool.only{padding:0}
+dialog{margin:auto;border:0;padding:0;color:var(--ink);background:var(--surface);width:min(720px,100%);max-width:none;max-height:86dvh;border-radius:24px;box-shadow:0 30px 80px rgb(0 0 0/.45);overscroll-behavior:contain}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog[open]{animation:rise .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.sheethead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:14px 14px 10px 20px;background:var(--surface)}
+.sheethead h2{font-size:20px;margin-right:auto}
+.schema{padding:0 20px 24px;font-size:15px}
+.schema h3{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin:20px 0 8px}
+.schema .row{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:3px}
+.schema .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.schema .top b{font-weight:600;margin-right:auto}
+.schema code{font:12.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+.schema small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.tag svg{width:13px;height:13px}
+.tag.verified svg{color:var(--ok)} .tag.proposed{color:var(--muted)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+@media(max-width:640px){dialog{margin:auto 0 0;border-radius:24px 24px 0 0;max-height:88dvh}.schema{padding-bottom:max(24px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}button:active:not(:disabled){transform:none}}
+@media(prefers-reduced-transparency:reduce){.bar{background:var(--ground);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-contrast:more){:root,:root[data-theme]{--muted:var(--ink);--line:var(--ink)}}
+
+:root{--ground:#ECEEE4;--surface:#FAFBF5;--line:#D2D6C6;--ink:#16180F;--muted:#585D4C;--accent:#C8F25A;--onAccent:#121316;--control:#DDE1D1;--glass:rgb(236 238 228/.78);--focus:#4B6A00;--ok:#4B6A00;--stage:#DFE3D2;--stitch:#8F9680;--form:#D3C9B5;--formline:#A99D84}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ground:#121316;--surface:#1D1F24;--line:#2C2F36;--ink:#F2F2F0;--muted:#A3A7B0;--control:#2A2D33;--glass:rgb(18 19 22/.78);--focus:#C8F25A;--ok:#C8F25A;--stage:#191B1F;--stitch:#555A50;--form:#8F897C;--formline:#5F5B52}}
+:root[data-theme=dark]{--ground:#121316;--surface:#1D1F24;--line:#2C2F36;--ink:#F2F2F0;--muted:#A3A7B0;--control:#2A2D33;--glass:rgb(18 19 22/.78);--focus:#C8F25A;--ok:#C8F25A;--stage:#191B1F;--stitch:#555A50;--form:#8F897C;--formline:#5F5B52}
+main{display:grid;max-width:1180px;margin:0 auto;padding:4px 16px 132px;gap:18px}
+.intro h1{font-size:28px;font-weight:700}
+.intro p{color:var(--muted);font-size:15px;margin-top:4px}
+.stage{position:relative;background:var(--stage);border-radius:22px;overflow:hidden;height:clamp(340px,52dvh,470px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage svg.figure{position:absolute;inset:0;width:100%;height:100%}
+.stage .piece{cursor:pointer}
+.stage .sel{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:5 4}
+.seam{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none;padding:0;border-radius:0}
+.seam:active:not(:disabled){transform:none}
+.seam::before{content:"";position:absolute;left:21px;top:0;bottom:0;border-left:2px dashed var(--ink)}
+.seam i{position:absolute;left:4px;bottom:16px;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--onAccent);display:grid;place-items:center;box-shadow:0 3px 10px rgb(0 0 0/.3)}
+.cap{position:absolute;bottom:20px;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);padding:5px 11px;border-radius:99px;transition:opacity .2s}
+.cap.b{left:14px}.cap.a{right:14px}
+.panel{display:grid;gap:18px;align-content:start}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{position:relative;border-radius:16px;background:var(--surface);border:1.5px solid var(--line)}
+.slot.on{border-color:var(--ink)}
+.slot .pick{width:100%;min-height:94px;padding:12px;text-align:left;display:grid;gap:2px;align-content:start}
+.slot b{font-size:15px;font-weight:650}.slot small{font-size:13px;color:var(--muted);line-height:1.25}
+.pin{position:absolute;right:2px;bottom:2px;width:44px;height:44px;display:grid;place-items:center;color:var(--muted);border-radius:14px}
+.pin[aria-pressed=true]{color:var(--onAccent)}
+.pin[aria-pressed=true]::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--accent)}
+.pin .ico{position:relative;width:18px;height:18px}
+h2.t{font-size:17px;font-weight:650;margin-bottom:8px}
+.sw{display:flex;gap:4px;margin:0 -6px}
+.sw button{flex:0 1 48px;min-width:44px;height:48px;border-radius:50%;display:grid;place-items:center}
+.sw span{width:34px;height:34px;border-radius:50%;border:1px solid var(--stitch);display:block}
+.sw [aria-pressed=true] span{outline:2.5px solid var(--ink);outline-offset:3px}
+.pat{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+.pat button{flex:none;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px 0 8px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:550}
+.pat [aria-pressed=true]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.pat svg{width:28px;height:28px;border-radius:50%;background:#6c7068}
+.note{display:flex;gap:10px;font-size:15px;align-items:flex-start;min-height:44px}
+.note .ico{margin-top:1px}
+.kept ul{list-style:none;padding:0;display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.kept li{flex:none}
+.ticket{width:104px;text-align:left;background:var(--surface);border-radius:14px;border:1px solid var(--line);padding:8px}
+.ticket.new{animation:stamp .34s cubic-bezier(.2,1.2,.4,1)}
+.ticket svg{width:100%;height:96px;background:var(--stage);border-radius:9px}
+.ticket b{display:block;font-size:13px;margin-top:6px;line-height:1.2}
+@keyframes stamp{from{transform:scale(1.18) rotate(-3deg);opacity:0}}
+.empty{color:var(--muted);font-size:15px}
+.dock{position:fixed;z-index:15;left:0;right:0;bottom:0;padding:12px 16px max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;background:linear-gradient(transparent,var(--ground) 30%)}
+.go{flex:1;min-height:52px;border-radius:99px;background:var(--accent);color:var(--onAccent);font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px}
+.alt{min-height:52px;border-radius:99px;background:var(--control);font-weight:600;padding:0 18px;display:flex;align-items:center;gap:8px}
+.alt.only{padding:0;width:52px;justify-content:center}
+@media(min-width:860px){
+ main{grid-template-columns:minmax(0,1fr) 372px;grid-template-rows:auto 1fr auto;column-gap:32px;padding:12px 32px 36px;min-height:calc(100dvh - 56px)}
+ .intro{grid-column:2;grid-row:1}.stage{grid-column:1;grid-row:1/3;height:auto;min-height:520px}
+ .panel{grid-column:2;grid-row:2}.kept{grid-column:1/-1}
+ .intro h1{font-size:34px}.pat,.kept ul{margin:0;padding-inline:2px}.pat{flex-wrap:wrap}
+ .dock{position:static;background:none;padding:0}.bar{padding-inline:max(32px,calc(50vw - 558px))}
+}
+@media(min-width:860px) and (hover:hover){.slot:hover,.ticket:hover{border-color:var(--ink)}.go:hover{filter:brightness(1.06)}}
+</style><style>[hidden]{display:none!important}</style></head><body>
+<header class="bar"><div class="name"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#C8F25A"/><path d="M14 8.2a2 2 0 1 1 2-2M14 8.2v2.3L5.6 17c-.9.7-.4 2 .7 2h15.4c1.100 0 1.600-1.300.7-2L14 10.500" fill="none" stroke="#121316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Wearover</span></div>
+<button class="tool only" id="theme"></button><button hidden class="tool" id="schemaOpen" data-ico="schema">Schema</button></header>
+<main>
+<div class="intro"><h1>Keep one, restyle the rest</h1><p>Pin what you already love. Everything else is up for change.</p></div>
+<section class="stage" id="stage" aria-label="Dress form">
+ <svg class="figure" id="figure" viewBox="0 0 360 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label=""></svg>
+ <button class="seam" id="seam" role="slider" aria-label="Before and after" aria-valuemin="0" aria-valuemax="100"><i data-ico="seam"></i></button>
+ <span class="cap b" id="capB">Before</span><span class="cap a" id="capA">After</span>
+</section>
+<section class="panel" aria-label="Pieces">
+ <div class="note" data-ico="thread" role="status"><span id="note"></span></div>
+ <div class="slots" id="slots"></div>
+ <div><h2 class="t" id="colourTitle"></h2><div class="sw" id="swatches"></div></div>
+ <div class="pat" id="patterns" role="group" aria-label="Fabric pattern"></div>
+ <div class="dock"><button class="alt only" id="undo" data-ico="undo" aria-label="Undo"></button><button class="go" id="restyle" data-ico="restyle">Restyle the rest</button><button class="alt" id="keep">Keep</button></div>
+</section>
+<section class="kept"><h2 class="t">Kept looks</h2><ul id="kept"></ul></section>
+</main>
+<dialog id="schemaSheet" aria-labelledby="schemaTitle"><div class="sheethead"><h2 id="schemaTitle">Screen schema</h2><button class="tool only" data-close data-ico="close" aria-label="Close"></button></div><div class="schema" id="schemaBody"></div></dialog>
+
+<script type="application/json" id="schema">{"app":"","screenID":"","route":"","fields":[],"actions":[],"sources":[],"design":[]}</script>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICON={
+ sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>',
+ moon:'<path d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/>',
+ schema:'<rect x="3" y="3.5" width="7" height="6" rx="1.8"/><rect x="14" y="14.5" width="7" height="6" rx="1.8"/><path d="M6.5 9.5v5a3 3 0 0 0 3 3H14"/>',
+ close:'<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/>',
+ draft:'<circle cx="12" cy="12" r="9" stroke-dasharray="3 3.4"/>'};
+const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`;
+function paintIcons(r=document){$$('[data-ico]',r).forEach(e=>{if(e.firstElementChild?.classList.contains('ico'))e.firstElementChild.remove();e.insertAdjacentHTML('afterbegin',ico(e.dataset.ico))})}
+const root=document.documentElement, darkQuery=matchMedia('(prefers-color-scheme: dark)');
+function isDark(){return root.dataset.theme?root.dataset.theme==='dark':darkQuery.matches}
+function paintTheme(){const b=$('#theme');b.innerHTML=ico(isDark()?'sun':'moon');b.setAttribute('aria-label',isDark()?'Use light appearance':'Use dark appearance')}
+$('#theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';paintTheme()};
+darkQuery.addEventListener('change',paintTheme);
+const schema=JSON.parse($('#schema').textContent);
+const tag=s=>`<span class="tag ${s}">${ico(s==='verified'?'check':'draft')}${s==='verified'?'Verified':'Proposed'}</span>`;
+const row=(name,status,lines)=>`<div class="row"><div class="top"><b>${esc(name)}</b>${tag(status)}</div>${lines.join('')}</div>`;
+const code=s=>`<code>${esc(s)}</code>`, note=s=>`<small>${esc(s)}</small>`;
+const ident=x=>`<div class="top">${code('id: '+x.identifier)}${tag(x.identifierStatus)}</div>`;
+
+$('#schemaOpen').onclick=()=>$('#schemaSheet').showModal();
+$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()}));
+paintIcons();paintTheme();
+
+Object.assign(ICON,{
+ pin:'<path d="M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11V13l3.300-3.300L9 3.500ZM12 14.500V21"/>',
+ seam:'<path d="m8.500 7-5 5 5 5M15.500 7l5 5-5 5"/>',
+ thread:'<path d="M7 4h10M7 20h10M8 4v16M16 4v16M8 8.500l8-1.500M8 12.500l8-1.500M8 16.500l8-1.500M16 18c3 0 5-1 5-3.500"/>',
+ undo:'<path d="M8.500 5 4 9.500 8.500 14M4.500 9.500H14a5.500 5.500 0 0 1 0 11h-3"/>',
+ restyle:'<path d="M4 8c5-5 11-5 16 0M20 8V3.500M20 8h-4.500M20 16c-5 5-11 5-16 0M4 16v4.500M4 16h4.500"/>'});
+const hex=([r,g,b])=>'#'+[r,g,b].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
+const SWATCH={black:['Black',[.08,.08,.09]],grey:['Grey',[.55,.55,.56]],navy:['Navy',[.12,.16,.35]],olive:['Olive',[.42,.45,.2]],rust:['Rust',[.68,.3,.15]],cream:['Cream',[.93,.89,.8]]};
+const PATTERN={solid:'Solid',stripes:'Stripes',plaid:'Plaid',dots:'Dots',chevron:'Chevron',mesh:'Mesh'};
+const SLOT={top:'Top',bottom:'Trousers',shoes:'Shoes'}, SLOTS=Object.keys(SLOT);
+const light=c=>{const[r,g,b]=SWATCH[c][1];return .299*r+.587*g+.114*b};
+const weave=(p,id,ink)=>({solid:'',stripes:`<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 0v12" stroke="${ink}" stroke-width="2"/></pattern>`,
+ plaid:`<pattern id="${id}" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M6 0v26M0 6h26" stroke="${ink}" stroke-width="6" opacity=".55"/><path d="M18 0v26M0 18h26" stroke="${ink}" stroke-width="1.500"/></pattern>`,
+ dots:`<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="${ink}"/><circle cx="11" cy="11" r="2" fill="${ink}"/></pattern>`,
+ chevron:`<pattern id="${id}" width="18" height="12" patternUnits="userSpaceOnUse"><path d="m0 9 9-6 9 6" stroke="${ink}" stroke-width="2" fill="none"/></pattern>`,
+ mesh:`<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0l12 12M12 0 0 12" stroke="${ink}" stroke-width="1"/></pattern>`})[p];
+const SHAPE={
+ top:['M146 92c-14 5-30 9-40 17-9 8-14 30-18 56l-8 50c10 6 20 8 31 8l6-34c2 18 1 42-2 62 40 12 90 12 130 0-3-20-4-44-2-62l6 34c11 0 21-2 31-8l-8-50c-4-26-9-48-18-56-10-8-26-12-40-17-8 12-20 18-34 18s-26-6-34-18Z'],
+ bottom:['M117 246c40 11 86 11 126 0 5 22 7 44 7 70l-8 108h-46l-12-112h-8l-12 112h-46l-8-108c0-26 2-48 7-70Z'],
+ shoes:['M118 428h48v14c0 5-3 7-8 7h-54c-6 0-7-6-3-9 7-4 13-7 17-12Z','M242 428h-48v14c0 5 3 7 8 7h54c6 0 7-6 3-9-7-4-13-7-17-12Z']};
+function clothes(look,key){
+ let defs='',out='';
+ for(const s of ['shoes','bottom','top']){const{c,p}=look[s],fill=hex(SWATCH[c][1]),ink=light(c)>.45?'rgb(0 0 0/.38)':'rgb(255 255 255/.4)',edge=light(c)>.45?'rgb(0 0 0/.42)':'rgb(255 255 255/.34)',id=`w-${key}-${s}`;
+  defs+=weave(p,id,ink);
+  out+=`<g class="piece" data-slot="${s}">`+SHAPE[s].map(d=>`<path d="${d}" fill="${fill}"/>${p==='solid'?'':`<path d="${d}" fill="url(#${id})"/>`}`).join('');
+  const l=d=>`<path d="${d}" fill="none" stroke="${edge}" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/>`, st=d=>`<path d="${d}" fill="none" stroke="${edge}" stroke-width="1.200" stroke-dasharray="4 3"/>`;
+  if(s==='top')out+=l('M146 92c3 14 16 30 34 40 18-10 31-26 34-40M180 132v124M117 189c0-18-2-34-6-46M243 189c0-18 2-34 6-46')+l('M146 92l-9 18 18 4 25 18 25-18 18-4-9-18')+st('M116 244c42 11 86 11 128 0M82 207c10 5 19 7 30 8M278 207c-10 5-19 7-30 8')+[152,176,200,224].map(y=>`<circle cx="188" cy="${y}" r="3" fill="${edge}"/>`).join('')+l('M204 158h24v22c-8 5-16 5-24 0z');
+  if(s==='bottom')out+=l('M180 258v54M116 262c42 11 86 11 128 0M140 268c0 14-8 22-24 24M220 268c0 14 8 22 24 24')+st('M120 414h44M196 414h44M184 262v30c0 8-2 12-4 14')+l('M150 310l-6 96M210 310l6 96');
+  if(s==='shoes')out+=l('M102 441h62M258 441h-62M132 430l8 7M140 429l8 7M228 430l-8 7M220 429l-8 7');
+  out+='</g>';}
+ return`<defs>${defs}</defs>${out}`;}
+const FORM=`<g stroke="var(--formline)" stroke-width="1.500"><path d="M180 449v12M128 463h104" stroke-width="5" stroke-linecap="round"/><path d="M160 92c2-10 2-18 0-28 12 6 28 6 40 0-2 10-2 18 0 28l10 18c-18 12-42 12-60 0Z" fill="var(--form)"/><ellipse cx="180" cy="62" rx="21" ry="7" fill="var(--form)"/><path d="M180 55V42M172 42h16" stroke-width="4" stroke-linecap="round"/><path d="M84 216c-5 12-4 24 2 30 8 1 14-6 17-22M276 216c5 12 4 24-2 30-8 1-14-6-17-22" fill="var(--form)"/></g>`;
+const TAPE=`<g stroke="var(--stitch)" stroke-width="1.200">${Array.from({length:19},(_,i)=>`<path d="M14 ${46+i*22}h${i%5?8:16}"/>`).join('')}</g>`;
+const state={slot:'top',pins:new Set(['top']),look:{top:{c:'rust',p:'solid'},bottom:{c:'navy',p:'solid'},shoes:{c:'black',p:'solid'}},seam:0,kept:[],past:[],turn:0};
+state.before=structuredClone(state.look);
+const say=t=>{$('#note').textContent=t};
+const words=x=>x.p==='solid'?SWATCH[x.c][0]:`${SWATCH[x.c][0]} ${PATTERN[x.p].toLowerCase()}`;
+const same=(a,b)=>SLOTS.every(s=>a[s].c===b[s].c&&a[s].p===b[s].p);
+function draw(){
+ const changed=!same(state.before,state.look);
+ $('#figure').setAttribute('aria-label',SLOTS.map(s=>`${SLOT[s]}: ${words(state.look[s])}${state.pins.has(s)?', pinned':''}`).join('. '));
+ $('#figure').innerHTML=`<defs><clipPath id="L"><rect id="clipL" y="-200" height="900"/></clipPath><clipPath id="R"><rect id="clipR" y="-200" height="900"/></clipPath></defs>${TAPE}${FORM}<g clip-path="url(#L)">${clothes(state.before,'b')}</g><g clip-path="url(#R)">${clothes(state.look,'a')}</g>
+ <g class="sel" pointer-events="none">${SHAPE[state.slot].map(d=>`<path d="${d}"/>`).join('')}</g>
+ ${[...state.pins].map(s=>{const[x,y]={top:[138,150],bottom:[136,322],shoes:[140,434]}[s];return`<g transform="translate(${x} ${y})" pointer-events="none"><path d="m0 0-20-20" stroke="var(--ink)" stroke-width="2.500" stroke-linecap="round"/><circle cx="-22" cy="-22" r="8" fill="#C8F25A" stroke="#121316" stroke-width="1.500"/></g>`}).join('')}`;
+ $('#slots').innerHTML=SLOTS.map(s=>`<div class="slot ${s===state.slot?'on':''}"><button class="pick" data-pick="${s}" aria-pressed="${s===state.slot}"><b>${SLOT[s]}</b><small>${words(state.look[s])}</small></button><button class="pin" data-pin="${s}" aria-pressed="${state.pins.has(s)}" aria-label="${state.pins.has(s)?'Unpin':'Pin'} ${SLOT[s].toLowerCase()}">${ico('pin')}</button></div>`).join('');
+ $('#colourTitle').textContent=`${SLOT[state.slot]} colour`;
+ $('#swatches').innerHTML=Object.entries(SWATCH).map(([k,[n,v]])=>`<button data-c="${k}" aria-label="${n}" aria-pressed="${state.look[state.slot].c===k}"><span style="background:${hex(v)}"></span></button>`).join('');
+ $('#patterns').innerHTML=Object.entries(PATTERN).map(([k,n])=>`<button data-p="${k}" aria-pressed="${state.look[state.slot].p===k}"><svg viewBox="0 0 28 28" aria-hidden="true">${weave(k,'i-'+k,'#fff')}${k==='solid'?'':`<rect width="28" height="28" fill="url(#i-${k})"/>`}</svg>${n}</button>`).join('');
+ $('#undo').disabled=!state.past.length;$('#restyle').disabled=state.pins.size===3;
+ $('#seam').style.display=$('#capA').style.display=$('#capB').style.display=changed?'':'none';
+ seam(changed?state.seam:0);}
+function seam(f){
+ state.seam=f;const st=$('#stage').getBoundingClientRect(),k=Math.min(st.width/360,st.height/470),x=(f*st.width-(st.width-360*k)/2)/k;
+ const L=$('#clipL'),R=$('#clipR');L.setAttribute('x',-900);L.setAttribute('width',Math.max(0,x+900));R.setAttribute('x',x);R.setAttribute('width',2000);
+ $('#seam').style.left=f*100+'%';$('#seam').setAttribute('aria-valuenow',Math.round(f*100));$('#seam').setAttribute('aria-valuetext',`${Math.round(f*100)} percent before`);
+ $('#capB').style.opacity=f>.24?1:0;$('#capA').style.opacity=f<.76?1:0;}
+let anim;
+function glide(to,v=0){cancelAnimationFrame(anim);if(still.matches)return seam(to);let x=state.seam,t=performance.now();
+ const w=2*Math.PI/.42;const step=n=>{const dt=Math.min(.032,(n-t)/1000);t=n;v+=(-w*w*(x-to)-2*w*v)*dt;x+=v*dt;if(Math.abs(x-to)<.002&&Math.abs(v)<.02)return seam(to);seam(Math.max(0,Math.min(1,x)));anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);}
+const remember=()=>{state.past.push({look:structuredClone(state.look),before:structuredClone(state.before),seam:state.seam,pins:[...state.pins]});if(state.past.length>20)state.past.shift()};
+function restyle(){
+ remember();state.before=structuredClone(state.look);state.turn++;
+ const open=SLOTS.filter(s=>!state.pins.has(s)),colours=Object.keys(SWATCH),pats=Object.keys(PATTERN),used=new Set([...state.pins].map(s=>state.look[s].c));
+ let busy=[...state.pins].some(s=>state.look[s].p!=='solid');
+ open.forEach((s,i)=>{const was=state.look[s].c,choice=colours.filter(c=>c!==was&&!used.has(c));const c=choice[(state.turn*2+i)%choice.length];used.add(c);
+  let p='solid';if(!busy&&s!=='shoes'&&state.turn%2){p=pats[1+(state.turn+i)%5];busy=true}state.look[s]={c,p}});
+ state.seam=1;draw();glide(.5);
+ const a=light(state.look.top.c),b=light(state.look.bottom.c),gap=Math.abs(a-b);
+ const why=gap>.4?(a>b?'Light top over dark trousers.':'Dark top over light trousers.'):gap>.15?'A medium step between top and trousers.':'Top and trousers sit close in tone.';
+ const kept=[...state.pins].map(s=>SLOT[s].toLowerCase());
+ say(`${kept.length?`Your ${kept.join(' and ')} stayed. `:''}${why} Drag the seam to compare.`);}
+function keep(){
+ const names=`${SWATCH[state.look.top.c][0]} over ${SWATCH[state.look.bottom.c][0].toLowerCase()}`;
+ if(state.kept.some(k=>same(k.look,state.look)))return say('You already kept this look.');
+ state.kept.unshift({look:structuredClone(state.look),names});state.before=structuredClone(state.look);state.seam=0;draw();shelf(true);say(`Kept: ${names}. Tap it below to wear it again.`);}
+function shelf(fresh){$('#kept').innerHTML=state.kept.length?state.kept.map((k,i)=>`<li><button class="ticket${fresh&&!i?' new':''}" data-kept="${i}" aria-label="Wear ${esc(k.names)}"><svg viewBox="50 36 260 430" aria-hidden="true">${FORM}${clothes(k.look,'k'+i)}</svg><b>${esc(k.names)}</b></button></li>`).join(''):'<li class="empty">Nothing kept yet. Keep a look to build your rail.</li>';}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pick],[data-pin],[data-c],[data-p],[data-kept]');if(!t)return;const d=t.dataset;
+ if(d.pick){state.slot=d.pick;draw();$(`[data-pick=${d.pick}]`).focus({preventScroll:true})}
+ if(d.pin){remember();state.pins.has(d.pin)?state.pins.delete(d.pin):state.pins.add(d.pin);draw();$(`[data-pin=${d.pin}]`).focus({preventScroll:true});say(state.pins.size===3?'All three are pinned. Unpin one to restyle.':state.pins.has(d.pin)?`${SLOT[d.pin]} pinned. Restyling won’t touch it.`:`${SLOT[d.pin]} is free to change.`)}
+ if(d.c||d.p){remember();state.before=structuredClone(state.look);const x=state.look[state.slot];if(d.c)x.c=d.c;else x.p=d.p;state.seam=0;draw();$(d.c?`[data-c=${d.c}]`:`[data-p=${d.p}]`).focus({preventScroll:true});say(`${SLOT[state.slot]}: ${words(x)}.`)}
+ if(d.kept){remember();state.before=structuredClone(state.look);state.look=structuredClone(state.kept[d.kept].look);state.seam=1;draw();glide(0);say(`Wearing ${state.kept[d.kept].names} again.`)}});
+$('#restyle').onclick=restyle;$('#keep').onclick=keep;
+$('#undo').onclick=()=>{const p=state.past.pop();state.look=p.look;state.before=p.before;state.pins=new Set(p.pins);state.seam=p.seam;draw();say('Undone.')};
+const h=$('#seam');let grab=null;
+h.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);h.setPointerCapture(e.pointerId);grab={o:e.clientX-state.seam*$('#stage').clientWidth,x:e.clientX,t:e.timeStamp,v:0}});
+h.addEventListener('pointermove',e=>{if(!grab)return;const w=$('#stage').clientWidth;grab.v=.6*grab.v+.4*((e.clientX-grab.x)/Math.max(1,e.timeStamp-grab.t)*1000/w);grab.x=e.clientX;grab.t=e.timeStamp;seam(Math.max(0,Math.min(1,(e.clientX-grab.o)/w)))});
+h.addEventListener('pointerup',()=>{const v=grab?.v||0;grab=null;if(Math.abs(v)>1.200)glide(v>0?1:0,v)});h.addEventListener('pointercancel',()=>grab=null);
+h.addEventListener('keydown',e=>{const n={ArrowLeft:-.05,ArrowRight:.05,Home:-1,End:1}[e.key];if(n){e.preventDefault();seam(Math.max(0,Math.min(1,state.seam+n)))}});
+$('#figure').addEventListener('click',e=>{const s=e.target.closest('.piece');if(s){state.slot=s.dataset.slot;draw()}});
+addEventListener('resize',()=>seam(state.seam));
+paintIcons();draw();shelf();say('Your rust top is pinned. Restyle the trousers and shoes around it.');
+</script></body></html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EchoHunt: a path between two songs</title>
+<style>
+:root{color-scheme:dark;--bg:#07070d;--surface:#12121e;--up:#1b1b2b;--text:#f6f5fb;--dim:#bdbccb;--line:#ffffff24;--accent:#ff5936;--accentText:#ff8a6b;--on:#1a0500;--ring:#8b5cf6;--minor:#38bdf8;--major:#f59e0b;--good:#6fe0a8;--disc:#232338}
+:root[data-look=light]{color-scheme:light;--bg:#f4f3f9;--surface:#fff;--up:#ebe9f4;--text:#161522;--dim:#5a586c;--line:#16152224;--accentText:#b32a0b;--ring:#6d3fe0;--minor:#0369a1;--major:#a45a00;--good:#11683f;--disc:#dcd9ea}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:400 1rem/1.45 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation}button:active:not(:disabled){transform:scale(.97)}
+:focus-visible{outline:3px solid var(--accentText);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:sticky;top:0;z-index:6;display:flex;gap:10px;align-items:center;padding:max(10px,env(safe-area-inset-top)) 18px 10px;background:color-mix(in srgb,var(--bg) 76%,transparent);backdrop-filter:blur(20px) saturate(170%)}
+header h1{font-size:1.06rem;font-weight:800;margin:0;flex:1;letter-spacing:-.01em}
+.mark{width:34px;height:34px}
+.tool{min-width:44px;min-height:44px;border-radius:22px;padding:0 13px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+main{max-width:1240px;margin:auto;padding:8px 18px 118px;display:grid;gap:18px}
+.lead h2{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.07;letter-spacing:-.028em;font-weight:800;margin:6px 0 6px;text-wrap:balance}
+.lead p{margin:0;color:var(--dim);max-width:58ch}
+.ends{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:end}
+.ends label{font-size:.84rem;font-weight:700;color:var(--dim);display:grid;gap:4px;min-width:0}
+select,input[type=text]{width:100%;min-height:46px;border-radius:13px;border:1px solid var(--line);background:var(--surface);padding:0 12px;font-weight:700;text-overflow:ellipsis}
+#swapEnds{width:44px;height:46px;border-radius:13px;background:var(--up);display:grid;place-items:center}
+.mapwrap{position:relative;max-width:640px;width:100%;margin:auto}
+#echoMap{display:block;width:100%;aspect-ratio:1;overflow:visible;user-select:none}
+.node{cursor:pointer}.node:focus-visible{outline:none}.node:focus-visible .hit{stroke:var(--accentText);stroke-width:3}
+.node.out{opacity:.35}
+#songPanel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#songPanel div{flex:1 1 170px;min-width:0}#songPanel b{display:block}#songPanel small{color:var(--dim);font-size:.86rem}
+.small{min-height:44px;border-radius:12px;padding:0 13px;background:var(--up);font-weight:700;font-size:.88rem}
+.pathhead{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.pathhead h3{font-size:1.35rem;margin:0;letter-spacing:-.018em;font-weight:800;flex:1 1 180px}
+.stepper{display:flex;align-items:center;background:var(--up);border-radius:13px}.stepper button{width:44px;height:44px;font-size:1.3rem;font-weight:700}.stepper output{min-width:74px;text-align:center;font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums}
+#pathSummary{margin:6px 0 12px;color:var(--dim)}
+#path{list-style:none;margin:0;padding:0}
+.stop{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;min-height:56px}
+.stop svg.disc{width:44px;height:44px}
+.stop b{display:block;line-height:1.25}.stop small{color:var(--dim);font-size:.86rem;font-variant-numeric:tabular-nums}
+.hop{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;min-height:44px}
+.hop>svg{width:44px;height:44px}.hop span{font-size:.88rem;color:var(--dim);font-variant-numeric:tabular-nums}.hop.rough span{color:var(--accentText);font-weight:700}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--dim)}.icon:hover{background:var(--up);color:var(--text)}
+.tray{border-top:1px solid var(--line);padding-top:12px;font-size:.9rem;color:var(--dim)}.tray b{color:var(--text)}.tray p{margin:2px 0 8px}
+.dock{position:fixed;inset:auto 0 0;z-index:5;padding:10px 18px max(14px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(22px) saturate(170%)}
+.dock>div{max-width:1204px;margin:auto;display:flex;gap:10px}
+.primary{background:var(--accent);color:var(--on);font-weight:800;min-height:52px;border-radius:16px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:1}
+.second{background:var(--up);font-weight:800;min-height:52px;border-radius:16px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button:disabled{opacity:.45;cursor:default}
+#status{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:7;background:var(--text);color:var(--bg);border-radius:22px;padding:6px 8px 6px 18px;font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);width:max-content}
+#status button{min-height:44px;padding:0 12px;font-weight:800;text-decoration:underline}
+dialog{border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--text);width:min(760px,calc(100vw - 24px));max-height:86vh;padding:0;overflow:auto}dialog::backdrop{background:#000a}
+#saveSheet{width:min(440px,calc(100vw - 24px))}
+.dhead{position:sticky;top:0;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:12px 18px}.dhead h2{font-size:1.2rem;margin:0}.dbody{padding:0 18px 20px}.dbody h3{font-size:1rem;margin:20px 0 4px}
+.entry{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:.88rem}.entry code{font:500 .82rem/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.entry span{grid-column:1;color:var(--dim)}
+.tag{font-size:.78rem;font-weight:800;color:var(--accentText)}.tag.verified{color:var(--good)}
+[hidden]{display:none!important}
+@media(min-width:940px){main{grid-template-columns:minmax(0,1.15fr) minmax(370px,1fr);column-gap:40px;align-items:start}.lead{grid-column:1/-1}.left{position:sticky;top:78px}.dock>div{justify-content:flex-end}.primary{flex:0 1 auto}}
+@media(min-width:940px){.mapwrap{max-width:min(600px,max(360px,calc(100vh - 460px)))}}
+.left,.right{display:grid;gap:16px;min-width:0}
+@media(prefers-reduced-transparency:reduce){header,.dock{backdrop-filter:none;background:var(--bg)}}
+</style>
+<style>[hidden]{display:none!important}</style></head>
+<body>
+<header>
+  <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ff5936"/><g fill="none" stroke="#1a0500" stroke-width="2.3" stroke-linecap="round"><path d="M9 21a8.5 8.5 0 0 1 0-8M25 13a8.5 8.5 0 0 1 0 8"/><path d="M13 19a4 4 0 0 1 0-4M21 15a4 4 0 0 1 0 4"/></g><circle cx="17" cy="17" r="2.2" fill="#1a0500"/></svg>
+  <h1>EchoHunt</h1>
+  <button class="tool" id="appearanceButton" aria-label="Switch between light and dark"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/></svg></button>
+  <button hidden class="tool" id="schemaButton"><svg class="i" viewBox="0 0 24 24"><path d="M9 4c-4 0-1 7-5 8 4 1 1 8 5 8M15 4c4 0 1 7 5 8-4 1-1 8-5 8"/></svg>Schema</button>
+</header>
+<main>
+  <section class="lead"><h2>Get from one song to another without a jolt</h2><p>Pick where you are and where you want to end up. EchoHunt finds songs in between, moving a little in tempo and key each time.</p></section>
+  <div class="left">
+    <div class="ends"><label>Start<select id="echohunt.path.start"></select></label><button id="swapEnds" aria-label="Swap start and end"><svg class="i" viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg></button><label>End<select id="echohunt.path.end"></select></label></div>
+    <div class="mapwrap"><svg id="echoMap" viewBox="-200 -200 400 400" role="group" aria-label="Songs by key and tempo"></svg></div>
+    <div id="songPanel" aria-live="polite"></div>
+  </div>
+  <div class="right">
+    <section id="echohunt.path.list" aria-label="Path"><div class="pathhead"><h3 id="pathTitle"></h3><div class="stepper" role="group" aria-label="Songs in between"><button id="fewer" aria-label="One fewer song">−</button><output id="stones"></output><button id="more" aria-label="One more song">+</button></div></div><p id="pathSummary" aria-live="polite"></p><ol id="path"></ol></section>
+    <section class="tray" id="tray"></section>
+  </div>
+</main>
+<div class="dock"><div><button class="second" id="hearPath"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h2l2-6 4 13 3-10 2 3h3"/></svg><span>Hear the path</span></button><button class="primary" id="echohunt.path.save">Save as draft</button></div></div>
+<div id="status" role="status" hidden></div>
+<dialog id="saveSheet" aria-labelledby="saveTitle"><div class="dhead"><h2 id="saveTitle">Save this path?</h2><button class="tool" id="saveCancel">Cancel</button></div><div class="dbody"><label>Name<input type="text" id="draftName" maxlength="60"></label><p id="saveText" style="color:var(--dim)"></p><button class="primary" id="saveConfirm" style="width:100%">Save draft</button></div></dialog>
+<dialog id="schemaSheet" aria-labelledby="schemaTitle"><div class="dhead"><h2 id="schemaTitle">Schema</h2><button class="tool" id="schemaClose">Done</button></div><div class="dbody" id="schemaBody"></div></dialog>
+<script type="application/json" id="schema">{"app":"","screenID":"","route":"","fields":[],"actions":[],"sources":[],"design":[]}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),still=matchMedia("(prefers-reduced-motion:reduce)");
+const S=[["low-tide","Low Tide Lanterns","Mara Vell",84,"A","minor"],["paper-moons","Paper Moons","The Quiet Arcade",90,"C","major"],["cedar","Cedar & Smoke","Ilo Brandt",94,"E","minor"],["window-seat","Window Seat","Nadia Fenwick",98,"G","major"],["slow-ferry","Slow Ferry","Harbour Lights Co.",87,"D","minor"],["copper-rain","Copper Rain","Juno Alder",103,"B","minor"],["night-market","Night Market","Saffron Kites",107,"D","major"],["glass-elevator","Glass Elevator","Vesper Row",112,"F♯","minor"],["bright-side-street","Bright Side Street","Otis Calloway Trio",116,"A","major"],["rooftop","Rooftop Radio","Neon Orchard",121,"E","major"],["last-train","Last Train Glow","Kit Marlowe",125,"C♯","minor"],["sun-engine","Sun Engine","Polar Disco",128,"B","major"],["velvet-static","Velvet Static","Mono Garden",100,"F","major"],["violet-hour","Violet Hour","Anya Sol",110,"G","minor"],["desert-fax","Desert Fax","Room 12",118,"C","minor"],["old-film","Old Film Grain","Lumen & Pike",null,null,null],["kite-song","Kite Song","Wren Abbott",null,null,null]].map(([id,title,artist,bpm,key,mode])=>({id,title,artist,bpm,key,mode}));
+const WHEEL={major:["C","G","D","A","E","B","F♯","D♭","A♭","E♭","B♭","F"],minor:["A","E","B","F♯","C♯","G♯","D♯","B♭","F","C","G","D"]},by=Object.fromEntries(S.map(s=>[s.id,s])),measured=S.filter(s=>s.bpm&&s.key);
+for(const s of measured){s.w=WHEEL[s.mode].indexOf(s.key);const a=(s.w*30+(s.mode==="major"?-6:7)-90)*Math.PI/180,r=52+(s.bpm-80)/50*128;s.x=r*Math.cos(a);s.y=r*Math.sin(a)}
+const keyGap=(a,b)=>{const d=Math.abs(a.w-b.w);return Math.min(d,12-d)+(a.mode===b.mode?0:1)};
+const cost=(a,b)=>((b.bpm/a.bpm-1)*100/3)**2+(keyGap(a,b)<=1?keyGap(a,b)*.3:keyGap(a,b)**2*1.5);
+let state={from:"low-tide",to:"rooftop",between:4,out:new Set,pick:null,path:[],drafts:[]};
+function find(){const a=by[state.from],z=by[state.to],pool=measured.filter(s=>s!==a&&s!==z&&!state.out.has(s.id));let best=null,least=Infinity;
+  (function go(p,c,left){if(c>=least)return;if(!left){c+=cost(p.at(-1),z);if(c<least){least=c;best=[...p,z]}return}for(const s of pool)if(!p.includes(s))go([...p,s],c+cost(p.at(-1),s),left-1)})([a],0,state.between);state.path=best??[a,z]}
+const hop=(a,b)=>{const d=b.bpm-a.bpm,g=keyGap(a,b);return{d,g,rate:a.bpm/b.bpm,rough:g>2||Math.max(a.bpm/b.bpm,b.bpm/a.bpm)>1.1,text:`${d>0?"+":d<0?"−":"±"}${Math.abs(d)} BPM, ${g===0?"same key":g===1?"neighbouring key":g===2?"two keys away":`key jump of ${g}`}`}};
+const label=s=>s.bpm?`${s.key} ${s.mode}, ${s.bpm} BPM`:"Not measured";
+const tint=s=>s.mode==="minor"?"var(--minor)":"var(--major)";
+const seed=s=>[...s.id].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+function grooves(s,r){const h=seed(s);let g="";for(let i=0;i<3;i++){const q=r*(.45+i*.2),len=2*Math.PI*q,on=.3+((h>>(i*4))&7)/14;g+=`<circle r="${q}" fill="none" stroke="${tint(s)}" stroke-width="${r/11}" stroke-dasharray="${len*on} ${len*(1-on)}" transform="rotate(${(h>>(i*3))%360})"/>`}return g}
+const disc=(s,r,n)=>`<circle r="${r}" fill="var(--disc)" stroke="${n!=null?"var(--accent)":tint(s)}" stroke-width="${n!=null?2.6:1.2}"/>${n!=null?`<text y="${r*.36}" text-anchor="middle" font-size="${r}" font-weight="800" fill="var(--text)">${n}</text>`:grooves(s,r)}`;
+function curve(p){let d=`M${p[0].x} ${p[0].y}`;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;d+=`Q${mx*1.1} ${my*1.1} ${b.x} ${b.y}`}return d}
+function map(){
+  let g='<defs><radialGradient id="rg"><stop stop-color="var(--ring)" stop-opacity=".3"/><stop offset="1" stop-color="var(--ring)" stop-opacity=".03"/></radialGradient></defs><circle r="190" fill="url(#rg)"/>';
+  for(const b of[80,90,100,110,120,130]){const r=52+(b-80)/50*128;g+=`<circle r="${r}" fill="none" stroke="var(--ring)" stroke-opacity="${b%20?.22:.5}"/>`;if(b%20===0)g+=`<text x="0" y="${r+12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--dim)">${b}</text>`}
+  for(let i=0;i<12;i++){const a=(i*30-90)*Math.PI/180;g+=`<path d="M${46*Math.cos(a)} ${46*Math.sin(a)}L${182*Math.cos(a)} ${182*Math.sin(a)}" stroke="var(--ring)" stroke-opacity=".13"/><text x="${193*Math.cos(a)}" y="${193*Math.sin(a)+4}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--dim)">${WHEEL.major[i]}</text>`}
+  g+=`<text y="-4" text-anchor="middle" font-size="11" font-weight="700" fill="var(--dim)">Slower</text><text y="10" text-anchor="middle" font-size="11" font-weight="700" fill="var(--dim)">in here</text>`;
+  g+=`<path id="line" d="${curve(state.path)}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const order=[...measured].sort((a,b)=>state.path.includes(a)-state.path.includes(b));
+  for(const s of order){const n=state.path.indexOf(s),on=n>=0;g+=`<g class="node${state.out.has(s.id)?" out":""}" id="echohunt.path.node.${s.id}" data-id="${s.id}" role="button" tabindex="0" aria-pressed="${state.pick===s.id}" aria-label="${s.title}, ${label(s)}${on?`, stop ${n+1}`:""}" transform="translate(${s.x} ${s.y})"><circle class="hit" r="19" fill="transparent" ${state.pick===s.id?'stroke="var(--text)" stroke-width="2"':""}/>${disc(s,on?13:9,on?n+1:null)}</g>`}
+  $("echoMap").innerHTML=g;
+}
+function draw(){const l=$("line");if(still.matches||!l)return;const n=l.getTotalLength();l.animate([{strokeDasharray:`0 ${n}`},{strokeDasharray:`${n} 0`}],{duration:520,easing:"cubic-bezier(.2,.8,.2,1)"})}
+function panel(){const s=by[state.pick];if(!s){$("songPanel").innerHTML="<div><b>Tap a song on the map</b><small>Blue is minor, amber is major. Further out is faster.</small></div>";return}
+  const end=s.id===state.from||s.id===state.to,out=state.out.has(s.id);$("songPanel").innerHTML=`<div><b>${s.title}</b><small>${s.artist}. ${label(s)}</small></div><button class="small" data-do="from" ${s.id===state.from?"disabled":""}>Start here</button><button class="small" data-do="to" ${s.id===state.to?"disabled":""}>End here</button>${end?"":`<button class="small" data-do="out">${out?"Allow":"Leave out"}</button>`}`}
+function list(){
+  const p=state.path,hops=p.slice(1).map((s,i)=>hop(p[i],s)),big=hops.reduce((a,b)=>Math.abs(b.d)>Math.abs(a.d)?b:a),rough=hops.filter(h=>h.rough).length;
+  $("stones").textContent=`${state.between} between`;$("fewer").disabled=state.between<=1;$("more").disabled=state.between>=5;
+  $("pathTitle").textContent=`${p.length} songs, ${p[0].bpm} to ${p.at(-1).bpm} BPM`;
+  $("pathSummary").textContent=rough?`${rough===1?"One join is":rough+" joins are"} rough. Add a song, or allow one you left out.`:`Every join is gentle. The largest tempo change is ${Math.abs(big.d)} BPM.`;
+  $("path").innerHTML=p.map((s,i)=>{const mid=i>0&&i<p.length-1;return `<li><div class="stop" id="echohunt.path.stop.${s.id}"><svg class="disc" viewBox="-20 -20 40 40" aria-hidden="true">${disc(s,17,null)}<circle r="5.5" fill="var(--bg)"/></svg><div><b>${s.title}</b><small>${s.artist}. ${label(s)}</small></div>${mid?`<button class="icon" id="echohunt.path.leave-out.${s.id}" data-out="${s.id}" aria-label="Leave out ${s.title}"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`:"<span></span>"}</div>${i<p.length-1?`<div class="hop${hops[i].rough?" rough":""}"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 0V44" stroke="var(--accent)" stroke-width="3" ${hops[i].rough?'stroke-dasharray="4 6"':""}/></svg><span>${hops[i].text}. Next song at ${hops[i].rate.toFixed(2)}× to match.</span><button class="icon" id="echohunt.path.hop.${i}" data-hop="${i}" aria-label="Hear the join from ${s.title} to ${p[i+1].title}"><svg class="i" viewBox="0 0 24 24"><path d="M5 10v4h3l4 4V6l-4 4zM16 9a4 4 0 0 1 0 6"/></svg></button></div>`:""}</li>`}).join("");
+  $("tray").innerHTML=`${state.out.size?`<div id="echohunt.path.excluded"><b>Left out</b><p>${[...state.out].map(i=>by[i].title).join(", ")} <button class="small" id="allowAll">Allow all</button></p></div>`:""}<b>Not on the map</b><p>${S.filter(s=>!s.bpm).map(s=>s.title).join(" and ")} have no preview to measure, so EchoHunt can't place them.</p>`;
+  for(const[id,v]of[["echohunt.path.start",state.from],["echohunt.path.end",state.to]])$(id).innerHTML=measured.map(s=>`<option value="${s.id}" ${s.id===v?"selected":""} ${s.id===(id.endsWith("start")?state.to:state.from)?"disabled":""}>${s.title}</option>`).join("");
+}
+function update(){silence();find();map();list();panel();draw()}
+let toastTimer;function say(text,undo){const b=$("status");clearTimeout(toastTimer);b.hidden=false;b.innerHTML="<span></span>"+(undo?"<button>Undo</button>":"<i style='width:10px'></i>");b.firstChild.textContent=text;if(undo)b.lastChild.onclick=()=>{undo();b.hidden=true};toastTimer=setTimeout(()=>b.hidden=true,7000)}
+function leaveOut(id){if(state.out.has(id)){state.out.delete(id);update();return}const before=state.path.map(s=>s.id);state.out.add(id);update();const fresh=state.path.find(s=>!before.includes(s.id));say(`${by[id].title} is out${fresh?`, ${fresh.title} is in`:""}`,()=>{state.out.delete(id);update()})}
+let ctx,voices=[],timers=[];
+function silence(){voices.forEach(v=>{try{v.stop()}catch{}});voices=[];timers.forEach(clearTimeout);timers=[];$("hearPath").querySelector("span").textContent="Hear the path";document.querySelectorAll(".stop").forEach(e=>e.style.background="")}
+const PC={C:0,"C♯":1,"D♭":1,D:2,"D♯":3,"E♭":3,E:4,F:5,"F♯":6,G:7,"G♯":8,"A♭":8,A:9,"B♭":10,B:11};
+function sketch(songs){silence();try{ctx??=new(window.AudioContext||webkitAudioContext)();ctx.resume()}catch{return}let t=ctx.currentTime+.05,t0=t;
+  for(const s of songs){const beat=60/s.bpm,root=48+PC[s.key];timers.push(setTimeout(()=>{document.querySelectorAll(".stop").forEach(e=>e.style.background="");const e=$("echohunt.path.stop."+s.id);if(e)e.style.cssText="background:var(--up);border-radius:14px"},(t-t0)*1000));
+    for(let b=0;b<4;b++){for(const n of b%2?[12]:[0,s.mode==="minor"?3:4,7]){const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=440*2**((root+12+n-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+beat*.92);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+beat);voices.push(o)}t+=beat}}
+  timers.push(setTimeout(silence,(t-t0)*1000+100))}
+
+$("echoMap").onclick=e=>{const n=e.target.closest(".node");if(n){state.pick=n.dataset.id;map();panel();$("echohunt.path.node."+state.pick).focus({preventScroll:true})}};
+$("echoMap").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const n=e.target.closest(".node");if(n){e.preventDefault();n.dispatchEvent(new MouseEvent("click",{bubbles:true}))}}};
+function setEnd(which,id){const other=which==="from"?"to":"from";if(state[other]===id)state[other]=state[which];state[which]=id;state.out.delete(id);update()}
+$("songPanel").onclick=e=>{const b=e.target.closest("button");if(!b)return;b.dataset.do==="out"?leaveOut(state.pick):setEnd(b.dataset.do,state.pick)};
+$("echohunt.path.start").onchange=e=>setEnd("from",e.target.value);$("echohunt.path.end").onchange=e=>setEnd("to",e.target.value);
+$("swapEnds").onclick=()=>{[state.from,state.to]=[state.to,state.from];update()};
+$("fewer").onclick=()=>{state.between--;update()};$("more").onclick=()=>{state.between++;update()};
+$("path").onclick=e=>{const o=e.target.closest("[data-out]"),h=e.target.closest("[data-hop]");if(o)leaveOut(o.dataset.out);if(h)sketch(state.path.slice(+h.dataset.hop,+h.dataset.hop+2))};
+$("tray").onclick=e=>{if(e.target.id==="allowAll"){state.out.clear();update()}};
+$("hearPath").onclick=()=>{if(voices.length)return silence();sketch(state.path);$("hearPath").querySelector("span").textContent="Stop"};
+$("echohunt.path.save").onclick=()=>{const p=state.path;$("draftName").value=`${p[0].title} to ${p.at(-1).title}`.slice(0,60);$("saveText").textContent=`${p.length} songs in this order, kept on this device. Nothing changes in Apple Music.`;$("saveSheet").showModal()};
+$("saveCancel").onclick=()=>$("saveSheet").close();
+$("saveConfirm").onclick=()=>{const name=$("draftName").value.trim();if(!name){$("draftName").focus();return}const draft={name,stops:state.path.map(s=>s.id)};state.drafts.push(draft);$("saveSheet").close();say(`Saved “${name}”`,()=>{state.drafts=state.drafts.filter(d=>d!==draft)})};
+const root=document.documentElement,setLook=l=>root.dataset.look=l;setLook(matchMedia("(prefers-color-scheme:light)").matches?"light":"dark");$("appearanceButton").onclick=()=>setLook(root.dataset.look==="light"?"dark":"light");
+const schema=JSON.parse($("schema").textContent),esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]),entry=(a,b,s)=>`<div class="entry"><code>${esc(a)}</code><b class="tag ${s}">${s}</b><span>${esc(b)}</span></div>`;
+
+$("schemaButton").onclick=()=>$("schemaSheet").showModal();$("schemaClose").onclick=()=>$("schemaSheet").close();
+update();
+</script>
+</body>
+</html>

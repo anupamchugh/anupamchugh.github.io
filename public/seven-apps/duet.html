@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><title>First Contact Duet: ribbon signal</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:var(--ground);color:var(--ink);min-height:100dvh;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation;transition:transform .12s ease-out,background-color .2s,color .2s,border-color .2s,opacity .2s}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{cursor:default;opacity:.42}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.015em;line-height:1.15}
+p{text-wrap:pretty}
+svg{display:block}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;min-height:56px;padding:max(6px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));background:var(--glass);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
+.bar .name{display:flex;align-items:center;gap:9px;margin-right:auto;font-weight:650;min-width:0}
+.bar .name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;font-size:15px;font-weight:600;background:var(--control);color:var(--ink)}
+.tool.only{padding:0}
+dialog{margin:auto;border:0;padding:0;color:var(--ink);background:var(--surface);width:min(720px,100%);max-width:none;max-height:86dvh;border-radius:24px;box-shadow:0 30px 80px rgb(0 0 0/.45);overscroll-behavior:contain}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog[open]{animation:rise .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.sheethead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:14px 14px 10px 20px;background:var(--surface)}
+.sheethead h2{font-size:20px;margin-right:auto}
+.schema{padding:0 20px 24px;font-size:15px}
+.schema h3{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin:20px 0 8px}
+.schema .row{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:3px}
+.schema .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.schema .top b{font-weight:600;margin-right:auto}
+.schema code{font:12.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+.schema small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.tag svg{width:13px;height:13px}
+.tag.verified svg{color:var(--ok)} .tag.proposed{color:var(--muted)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+@media(max-width:640px){dialog{margin:auto 0 0;border-radius:24px 24px 0 0;max-height:88dvh}.schema{padding-bottom:max(24px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}button:active:not(:disabled){transform:none}}
+@media(prefers-reduced-transparency:reduce){.bar{background:var(--ground);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-contrast:more){:root,:root[data-theme]{--muted:var(--ink);--line:var(--ink)}}
+
+:root{--ground:#E7EAF8;--surface:#F8F9FF;--line:#C5CBE6;--ink:#141A3A;--muted:#4E5679;--control:#D5DAF0;--glass:rgb(231 234 248/.78);--focus:#23307A;--ok:#23307A;--sky1:#C3CBF0;--sky2:#F6DCCB;--star:#fff;--rib1:#3E9DB8;--rib2:#C39216;--a:#0B6E60;--b:#A14A08;--go:#141A3A;--onGo:#fff;--hole:rgb(20 26 58/.34)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ground:#0D1229;--surface:#1A2040;--line:#333B66;--ink:#F3F4FF;--muted:#AEB5D8;--control:#252C52;--glass:rgb(13 18 41/.76);--focus:#FFDE7A;--ok:#FFDE7A;--sky1:#0F1740;--sky2:#070A1B;--star:#DCE3FF;--rib1:#4FD3EE;--rib2:#FFDB5C;--a:#7DF0D2;--b:#FFB36B;--go:#fff;--onGo:#0D1229;--hole:rgb(220 227 255/.4)}}
+:root[data-theme=dark]{--ground:#0D1229;--surface:#1A2040;--line:#333B66;--ink:#F3F4FF;--muted:#AEB5D8;--control:#252C52;--glass:rgb(13 18 41/.76);--focus:#FFDE7A;--ok:#FFDE7A;--sky1:#0F1740;--sky2:#070A1B;--star:#DCE3FF;--rib1:#4FD3EE;--rib2:#FFDB5C;--a:#7DF0D2;--b:#FFB36B;--go:#fff;--onGo:#0D1229;--hole:rgb(220 227 255/.4)}
+main{max-width:1040px;margin:0 auto;padding:4px 16px max(28px,env(safe-area-inset-bottom));display:grid;gap:16px}
+.steps{display:flex;gap:6px;list-style:none;padding:0}
+.steps li{flex:1;font-size:13px;font-weight:600;color:var(--muted);border-top:4px solid var(--line);padding-top:7px;transition:border-color .3s,color .3s}
+.steps li.on{color:var(--ink);border-color:var(--ink)}.steps li.done{border-color:var(--muted)}
+.sky{border-radius:26px;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden;position:relative;display:grid;place-items:center;padding:6px 0 10px}
+.sky .stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.board{position:relative;width:min(100%,360px);aspect-ratio:360/440}
+.board>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bobs{animation:bob 4s ease-in-out infinite alternate;transform-origin:180px 10px}
+@keyframes bob{from{transform:rotate(-1.200deg)}to{transform:rotate(1.200deg)}}
+.knot{position:absolute;width:48px;height:44px;margin:-22px 0 0 -24px;padding:0;border-radius:50%}
+.knot:focus-visible{outline-offset:-4px}
+@media(hover:hover){.knot:hover{background:rgb(255 255 255/.16)}}
+.tied{transform-box:fill-box;transform-origin:center;animation:tie .3s cubic-bezier(.2,1.500,.4,1)}
+@keyframes tie{from{transform:scale(.3)}}
+.ping{animation:ping .55s ease-out}
+@keyframes ping{0%{opacity:.9;r:8px}100%{opacity:0;r:34px}}
+.link{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.draw{stroke-dasharray:1;animation:draw 1.100s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.panel{display:grid;gap:14px;align-content:center}
+.panel h1{font-size:28px;font-weight:700}
+.panel p{max-width:44ch}.soft{color:var(--muted);font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.go{min-height:52px;padding:0 24px;border-radius:99px;background:var(--go);color:var(--onGo);font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:1 1 auto}
+.alt{min-height:52px;padding:0 20px;border-radius:99px;background:var(--control);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.who{display:flex;gap:18px;font-size:15px;font-weight:600}
+.who span{display:flex;align-items:center;gap:7px}.who svg{width:20px;height:20px}
+.meet{font-size:20px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+.dice{display:flex;gap:16px;align-items:center}
+.dice svg{width:84px;height:84px;flex:none}
+.dice svg.rolling{animation:tumble .7s cubic-bezier(.2,.8,.3,1)}
+@keyframes tumble{from{transform:rotate(-300deg) translateY(-30px) scale(.8)}}
+.story{font-size:20px;line-height:1.35;font-weight:550;letter-spacing:-.01em}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1.150fr) minmax(320px,1fr);column-gap:52px;padding:14px 32px 36px;min-height:calc(100dvh - 56px);grid-template-rows:auto 1fr}.steps{grid-column:1/-1}.bar{padding-inline:max(32px,calc(50vw - 488px))}.board{width:min(100%,440px)}.sky{padding:20px 0}.panel h1{font-size:40px}.btns .go{flex:0 1 auto}.panel{gap:18px}}
+@media(prefers-reduced-motion:reduce){.bobs{animation:none}}
+</style><style>[hidden]{display:none!important}</style></head><body>
+<header class="bar"><div class="name"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#141C46"/><path d="M9 17c-1 4-3 4-3 7M14 18v7M19 17c1 4 3 4 3 7" stroke="#4FD3EE" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M14 18v7" stroke="#FFDB5C" stroke-width="1.800" stroke-linecap="round"/><path d="M14 5c-4 2-6 6-6 9 0 3 3 4.500 6 4.500s6-1.500 6-4.500c0-3-2-7-6-9Z" fill="#8FE9D6"/><path d="M12 4.800h4" stroke="#FFDB5C" stroke-width="2.200" stroke-linecap="round"/><circle cx="12" cy="12.500" r="1" fill="#141C46"/><circle cx="16" cy="12.500" r="1" fill="#141C46"/></svg><span>First Contact Duet</span></div>
+<button class="tool only" id="theme"></button><button hidden class="tool" id="schemaOpen" data-ico="schema">Schema</button></header>
+<main>
+<ol class="steps" id="steps"></ol>
+<div class="sky"><svg class="stars" id="stars" preserveAspectRatio="xMidYMid slice" viewBox="0 0 600 460" aria-hidden="true"></svg>
+<div class="board" id="board"><svg id="art" viewBox="0 0 360 440" role="img" aria-label=""></svg><div id="knots"></div></div></div>
+<section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<dialog id="schemaSheet" aria-labelledby="schemaTitle"><div class="sheethead"><h2 id="schemaTitle">Screen schema</h2><button class="tool only" data-close data-ico="close" aria-label="Close"></button></div><div class="schema" id="schemaBody"></div></dialog>
+
+<script type="application/json" id="schema">{"app":"","screenID":"","route":"","fields":[],"actions":[],"sources":[],"design":[]}</script>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICON={
+ sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>',
+ moon:'<path d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/>',
+ schema:'<rect x="3" y="3.5" width="7" height="6" rx="1.8"/><rect x="14" y="14.5" width="7" height="6" rx="1.8"/><path d="M6.5 9.5v5a3 3 0 0 0 3 3H14"/>',
+ close:'<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/>',
+ draft:'<circle cx="12" cy="12" r="9" stroke-dasharray="3 3.4"/>'};
+const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`;
+function paintIcons(r=document){$$('[data-ico]',r).forEach(e=>{if(e.firstElementChild?.classList.contains('ico'))e.firstElementChild.remove();e.insertAdjacentHTML('afterbegin',ico(e.dataset.ico))})}
+const root=document.documentElement, darkQuery=matchMedia('(prefers-color-scheme: dark)');
+function isDark(){return root.dataset.theme?root.dataset.theme==='dark':darkQuery.matches}
+function paintTheme(){const b=$('#theme');b.innerHTML=ico(isDark()?'sun':'moon');b.setAttribute('aria-label',isDark()?'Use light appearance':'Use dark appearance')}
+$('#theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';paintTheme()};
+darkQuery.addEventListener('change',paintTheme);
+const schema=JSON.parse($('#schema').textContent);
+const tag=s=>`<span class="tag ${s}">${ico(s==='verified'?'check':'draft')}${s==='verified'?'Verified':'Proposed'}</span>`;
+const row=(name,status,lines)=>`<div class="row"><div class="top"><b>${esc(name)}</b>${tag(status)}</div>${lines.join('')}</div>`;
+const code=s=>`<code>${esc(s)}</code>`, note=s=>`<small>${esc(s)}</small>`;
+const ident=x=>`<div class="top">${code('id: '+x.identifier)}${tag(x.identifierStatus)}</div>`;
+
+$('#schemaOpen').onclick=()=>$('#schemaSheet').showModal();
+$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()}));
+paintIcons();paintTheme();
+
+Object.assign(ICON,{play:'<path d="M8 5.500v13l10.500-6.500z"/>',hand:'<path d="M7 12V7.500a1.500 1.500 0 0 1 3 0V11V5.500a1.500 1.500 0 0 1 3 0V11V6.500a1.500 1.500 0 0 1 3 0V12V9.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6h-1c-3 0-4.500-1.500-6-4l-2-3.500c-.8-1.600 1-2.800 2.200-1.500z"/>',
+sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>'});
+const A='Noor',B='Theo',BEATS=5,STORIES=['A door opens onto a hallway neither of you mapped.','The lantern finds a word you both almost said.','Two chairs face a window on a quiet planet.','A small moon clicks into its place.','You trade one memory for one plan.','The ship hums and waits.'];
+const empty=()=>Array(BEATS).fill(null);
+let s,sound=true,ctx,timers=[];
+const RIB=['Left','Middle','Right'];
+const Y=b=>196+b*54;
+const X=(r,b)=>{const spread=[78,180,282][r],t=Math.min(1,(b+1.200)/2);return 180+(spread-180)*t+Math.sin(b*1.300+r*2)*9};
+function ribbon(r){const pts=[[180+(r-1)*25,150],...Array.from({length:BEATS},(_,b)=>[X(r,b),Y(b)]),[X(r,4)+(r-1)*8,Y(4)+26]];let d=`M${pts[0]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=`C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}return d}
+const mark=(w,x,y,c='')=>w==='both'?`<g transform="translate(${x} ${y})"><g class="${c}"><circle r="19" fill="#FFF3C4" opacity=".4"/><path d="M0-17 4.500-5.500 17 0 4.500 5.500 0 17-4.500 5.500-17 0-4.500-5.500Z" fill="#FFE27A" stroke="#4A3200" stroke-width="1.800" stroke-linejoin="round"/></g></g>`
+ :`<g transform="translate(${x} ${y})"><g class="${c}">${w==='a'?`<path d="M0 0c-8-13-20-8-16 0-4 8 8 13 16 0ZM0 0c8-13 20-8 16 0 4 8-8 13-16 0Z" fill="var(--a)"/><circle r="5.500" fill="var(--a)" stroke="var(--surface)" stroke-width="2"/>`:`<path d="M0-14 12 0 0 14-12 0Z" fill="var(--b)"/><path d="M0-5.500 4.700 0 0 5.500-4.700 0Z" fill="var(--surface)"/>`}</g></g>`;
+const path=k=>{const p=k.map((r,b)=>r===null?null:[X(r,b),Y(b)]).filter(Boolean);return p.length>1?'M'+p.map(q=>q.join(' ')).join('L'):''};
+const lantern=mood=>{const open=mood==='open';return`<defs><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4FD3EE"/><stop offset=".5" stop-color="#8CF0CF"/><stop offset="1" stop-color="#FFDF6B"/></linearGradient><radialGradient id="glow"><stop stop-color="#FFF0B0" stop-opacity="${open?.75:.28}"/><stop offset="1" stop-color="#FFF0B0" stop-opacity="0"/></radialGradient></defs>
+<circle cx="180" cy="98" r="${open?118:88}" fill="url(#glow)"/><ellipse cx="180" cy="17" rx="9" ry="10" fill="none" stroke="#E2B32C" stroke-width="4"/>
+<path d="M180 34c-26 12-52 52-40 86 5 22 20 34 40 34s35-12 40-34c12-34-14-74-40-86Z" fill="url(#glass)" stroke="#fff" stroke-opacity=".8" stroke-width="2.500" opacity="${open?1:.86}"/>
+<path d="M157 62c-9 12-13 26-11 40" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/><path d="M180 36v116M142 112c22 10 54 10 76 0" stroke="#fff" stroke-opacity=".3" stroke-width="1.500" fill="none"/>
+<ellipse cx="180" cy="32" rx="20" ry="7" fill="#FFD53D" stroke="#B98A0E" stroke-width="1.200"/><path d="M160 152h40l-5 8h-30z" fill="#FFD53D" stroke="#B98A0E" stroke-width="1.200"/>
+${open?'<ellipse cx="166" cy="94" rx="5" ry="7.500" fill="#1F2452"/><ellipse cx="194" cy="94" rx="5" ry="7.500" fill="#1F2452"/><circle cx="168" cy="91" r="1.700" fill="#fff"/><circle cx="196" cy="91" r="1.700" fill="#fff"/><path d="M172 109q8 8 16 0" stroke="#1F2452" stroke-width="2.800" fill="none" stroke-linecap="round"/>':'<path d="M160 94q6 6 12 0M188 94q6 6 12 0M175 110h10" stroke="#1F2452" stroke-width="2.800" fill="none" stroke-linecap="round"/>'}`};
+function scene(fresh){
+ const turn=s.step==='turnA'||s.step==='turnB',shown=['reveal','dice','complete'].includes(s.step),mine=s.step==='turnB'?s.knotsB:s.knotsA,w=s.step==='turnB'?'b':'a';
+ let m='';
+ if(turn)m=(path(mine)&&`<path class="link" d="${path(mine)}" stroke="var(--${w})" opacity=".55"/>`)+mine.map((r,b)=>r===null?'':mark(w,X(r,b),Y(b),fresh===b?'tied':'')).join('');
+ if(shown){m=['a','b'].map(k=>{const d=path(k==='a'?s.knotsA:s.knotsB);return d&&`<path class="link ${fresh==='draw'?'draw':''}" pathLength="1" d="${d}" stroke="var(--${k})"/>`}).join('');
+  for(let b=0;b<BEATS;b++){const x=s.knotsA[b],y=s.knotsB[b];if(x!==null&&x===y)m+=mark('both',X(x,b),Y(b),'tied');else{if(x!==null)m+=mark('a',X(x,b),Y(b));if(y!==null)m+=mark('b',X(y,b),Y(b))}}}
+ const holes=turn?[0,1,2].flatMap(r=>empty().map((_,b)=>`<circle cx="${X(r,b)}" cy="${Y(b)}" r="5.500" fill="var(--hole)"/>`)).join(''):'';
+ $('#art').innerHTML=`<g class="bobs">${lantern(shown?'open':'closed')}</g><g fill="none" stroke-linecap="round" stroke-width="9" opacity="${s.step==='pass'?.35:.62}">${[0,1,2].map(r=>`<path d="${ribbon(r)}" stroke="var(--rib${r===1?2:1})"/>`).join('')}</g>${holes}${m}<g id="pings"></g>`;
+ $('#art').setAttribute('aria-label',turn?'Tavi the lantern, eyes closed, with three ribbons to tie knots on':shown?`Tavi the lantern, eyes open. ${meeting()}`:'Tavi the lantern, eyes closed. Both signals are hidden.');
+ $('#knots').innerHTML=turn?empty().flatMap((_,b)=>[0,1,2].map(r=>`<button class="knot" style="left:${X(r,b)/3.6}%;top:${Y(b)/4.4}%" data-b="${b}" data-r="${r}" aria-pressed="${mine[b]===r}" aria-label="Beat ${b+1}, ${RIB[r].toLowerCase()} ribbon"></button>`)).join(''):'';}
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+function meeting(){const m=s.knotsA.map((r,b)=>r!==null&&r===s.knotsB[b]?b+1:0).filter(Boolean);const none=k=>k.every(r=>r===null);
+ if(none(s.knotsA)&&none(s.knotsB))return'You both kept the silence.';if(none(s.knotsA)||none(s.knotsB))return`${none(s.knotsA)?A:B} passed in silence, and the lantern kept the other signal.`;
+ return m.length===BEATS?'You tied the same signal, knot for knot.':m.length?`You met on beat${m.length>1?'s':''} ${list(m)}.`:'No shared knots. Two signals, one lantern.'}
+const key=`<div class="who"><span><svg viewBox="-20 -18 40 36" aria-hidden="true">${mark('a',0,0)}</svg>${A}</span><span><svg viewBox="-20 -18 40 36" aria-hidden="true">${mark('b',0,0)}</svg>${B}</span></div>`;
+const die=(n,r)=>{const p={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]}[n]||[];return`<svg class="${r?'rolling':''}" viewBox="-44 -44 88 88" role="img" aria-label="${n?`Die shows ${n}`:'A blank die'}"><rect x="-36" y="-36" width="72" height="72" rx="18" fill="#FFF7DC" stroke="#C9A033" stroke-width="3"/><path d="M-27-20q7-7 16-7" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>${p.map(([x,y])=>`<circle cx="${x*18}" cy="${y*18}" r="6.500" fill="#1F2452"/>`).join('')}${n?'':'<path d="M-8-6a8 8 0 1 1 11 8c-3 1-3 3-3 5M0 15v.5" stroke="#1F2452" stroke-width="4.500" fill="none" stroke-linecap="round"/>'}</svg>`};
+const btn=(id,label,kind='go',i='')=>`<button class="${kind}" id="${id}" ${i&&`data-ico="${i}"`}>${label}</button>`;
+const tied=k=>k.filter(r=>r!==null).length;
+function panel(rolled){
+ const st=s.step,h=t=>`<h1 tabindex="-1">${t}</h1>`,snd=()=>`<button class="alt" id="snd" aria-pressed="${sound}" data-ico="${sound?'sound':'mute'}">${sound?'Sound on':'Sound off'}</button>`;
+ const turn=(me,other,ask,k,go)=>h(`${me}, your signal.`)+`<p>${ask} Tie one knot on each beat, from the top down.</p><p class="soft">${tied(k)?`${tied(k)} of ${BEATS} beats tied.`:'No knots yet.'} This stays silent, and ${other} can’t see it.</p><div class="btns">${btn('submit',go,'go','hand')}${btn('silence','Pass in silence','alt')}</div>`;
+ $('#panel').innerHTML={
+  turnA:()=>turn(A,B,'What signal do you send across the dark?',s.knotsA,'Hand the phone over'),
+  pass:()=>h(`Pass the phone to ${B}.`)+`<p>${A}’s signal is hidden. Tavi won’t peek.</p><div class="btns">${btn('take',`I’m ${B}`)}</div>`,
+  turnB:()=>turn(B,A,'What signal do you send back?',s.knotsB,'That’s my signal'),
+  reveal:()=>h('Both of you, together.')+key+`<p class="meet">${meeting()}</p><div class="btns">${btn('play','Play it together','go','play')}${snd()}${btn('next','Continue','alt')}</div>`,
+  dice:()=>h('One small chance.')+`<div class="dice">${die(s.die,rolled)}<p class="${s.die?'story':'soft'}">${s.die?s.story:'Roll for a story line to finish on.'}</p></div><div class="btns">${s.die?btn('finish','Finish'):btn('roll','Roll')}</div>`,
+  complete:()=>h(`${A} and ${B} kept The quiet signal together.`)+`<div>${key}<p class="meet" style="margin:14px 0 6px">${meeting()}</p><p>${s.story}</p></div><div class="btns">${btn('replay','Play it again','go','play')}${btn('restart','Start again','alt')}</div>`}[st]();
+ const at={turnA:0,pass:0,turnB:1,reveal:2,dice:2,complete:2}[st];
+ $('#steps').innerHTML=[A,B,'Together'].map((n,i)=>`<li class="${i===at?'on':i<at?'done':''}" ${i===at?'aria-current="step"':''}>${n}</li>`).join('');
+ if(st==='turnA'||st==='turnB')$('#submit').disabled=!tied(st==='turnA'?s.knotsA:s.knotsB);
+ paintIcons($('#panel'));}
+function stop(){timers.forEach(clearTimeout);timers=[]}
+function go(step,fresh){stop();s.step=step;scene(fresh);panel();$('#panel h1').focus({preventScroll:true});scrollTo({top:0,behavior:still.matches?'auto':'smooth'})}
+function tone(f,when){const g=ctx.createGain();g.connect(ctx.destination);g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(.2,when+.005);g.gain.exponentialRampToValueAtTime(.0008,when+1.100);[[1,1],[2,.35],[4,.12]].forEach(([m,v])=>{const o=ctx.createOscillator(),q=ctx.createGain();q.gain.value=v;o.frequency.value=f*m;o.connect(q).connect(g);o.start(when);o.stop(when+1.200)})}
+function play(){stop();const gap=460;if(sound){try{ctx??=new AudioContext();ctx.resume()}catch{ctx=null}}
+ for(let b=0;b<BEATS;b++){[[s.knotsA[b],[261.63,329.63,392]],[s.knotsB[b],[523.25,659.25,783.99]]].forEach(([r,f])=>{if(r!==null&&sound&&ctx)tone(f[r],ctx.currentTime+.05+b*gap/1000)});
+  timers.push(setTimeout(()=>{const p=$('#pings');p.innerHTML=[s.knotsA[b],s.knotsB[b]].map((r,i)=>r===null?'':`<circle class="ping" cx="${X(r,b)}" cy="${Y(b)}" r="8" fill="none" stroke="var(--${i?'b':'a'})" stroke-width="4" opacity="0"/>`).join('');p.dataset.beat=b+1},50+b*gap))}}
+$('#knots').onclick=e=>{const t=e.target.closest('.knot');if(!t)return;const b=+t.dataset.b,r=+t.dataset.r,k=s.step==='turnA'?s.knotsA:s.knotsB;k[b]=k[b]===r?null:r;scene(b);panel();$(`.knot[data-b="${b}"][data-r="${r}"]`).focus({preventScroll:true})};
+$('#panel').onclick=e=>{const id=e.target.closest('button')?.id;({
+ submit:()=>s.step==='turnA'?go('pass'):go('reveal','draw'),silence:()=>{if(s.step==='turnA'){s.knotsA=empty();go('pass')}else{s.knotsB=empty();go('reveal','draw')}},
+ take:()=>go('turnB'),play,replay:play,snd:()=>{sound=!sound;if(!sound){stop();ctx?.suspend()}panel();$('#snd').focus()},next:()=>go('dice'),
+ roll:()=>{s.die=1+Math.floor(Math.random()*6);s.story=STORIES[s.die-1];panel(true);$('#finish').focus({preventScroll:true})},finish:()=>go('complete'),restart})[id]?.()};
+function restart(){s={step:'turnA',knotsA:empty(),knotsB:empty(),die:null,story:''};go('turnA')}
+$('#stars').innerHTML=Array.from({length:46},(_,i)=>{const x=(i*137.5)%600,y=(i*83.3+i*i*7)%460;return i%9?`<circle cx="${x}" cy="${y}" r="${.8+i%3*.5}" fill="var(--star)" opacity="${.4+i%4*.15}"/>`:`<path d="M${x} ${y-5}l1.200 3.800 3.800 1.200-3.800 1.200-1.200 3.800-1.200-3.800-3.800-1.200 3.800-1.200z" fill="var(--star)"/>`}).join('');
+paintIcons();s={step:'turnA',knotsA:empty(),knotsB:empty(),die:null,story:''};scene();panel();
+</script></body></html>
