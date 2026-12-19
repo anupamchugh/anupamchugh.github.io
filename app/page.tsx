@@ -374,6 +374,14 @@ const selectedProjects = [
     image: '/wearover-demo/previews/garage_one_chat_mockup.jpg',
     theme: 'bg-[#f3dfe3] text-[#431d30]',
   },
+  {
+    name: 'Seven app ideas',
+    description: 'One new idea for each of seven apps, as mockups you can use in the browser. All data is made up.',
+    href: '/seven-apps/index.html',
+    image: '/home/seven-apps.webp',
+    theme: 'bg-[#d9dcda] text-[#17191a]',
+    wide: true,
+  },
 ];
 
 export default function HomePage() {
@@ -428,8 +436,8 @@ export default function HomePage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {selectedProjects.map((project) => (
-            <a key={project.name} href={project.href} className={`group flex flex-col overflow-hidden rounded-[20px] no-underline ${project.theme}`}>
-              <Image src={project.image} alt="" width={640} height={360} className="aspect-[16/10] w-full object-cover object-top" />
+            <a key={project.name} href={project.href} className={`group flex flex-col overflow-hidden rounded-[20px] no-underline ${project.theme} ${project.wide ? 'sm:col-span-2 lg:col-span-3' : ''}`}>
+              <Image src={project.image} alt="" width={project.wide ? 1388 : 640} height={project.wide ? 412 : 360} className={`aspect-[16/10] w-full object-cover ${project.wide ? 'object-left-top sm:aspect-[1388/412]' : 'object-top'}`} />
               <div className="flex-1 p-5">
                 <h3 className="text-xl font-semibold text-inherit group-hover:underline group-hover:underline-offset-4">{project.name} <span aria-hidden="true">↗</span></h3>
                 <p className="mt-2 text-sm leading-relaxed">{project.description}</p>
