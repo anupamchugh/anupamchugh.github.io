@@ -123,6 +123,16 @@ test('exports feed and crawler discovery files', () => {
     assert.match(contents, new RegExp(`${siteUrl}/apps/`));
     assert.match(contents, /https:\/\/github\.com\/anupamchugh/);
   }
+
+  const llms = exportedFile('llms.txt');
+  const postsDirectory = path.join(process.cwd(), 'docs', '_posts');
+  const agentPosts = readdirSync(postsDirectory)
+    .map((file) => matter(readFileSync(path.join(postsDirectory, file), 'utf8')).data)
+    .filter((data) => data.agent?.name && !data.draft);
+  assert.ok(agentPosts.length > 0);
+  for (const { title } of agentPosts) {
+    assert.ok(llms.includes(`[${title}]`), `llms.txt must list the agent post "${title}"`);
+  }
 });
 
 test('exports semantic owner and app records with ordinary links', () => {

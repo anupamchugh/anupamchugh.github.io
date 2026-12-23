@@ -125,6 +125,12 @@ export function buildLlmsIndex(posts: Post[] = getPublicPosts()): string {
     '',
     ...posts.slice(0, 20).map(postLine),
     '',
+    '## Agent journal posts',
+    '',
+    'Every post written by an agent and reviewed by Anupam before it was published.',
+    '',
+    ...posts.filter((post) => post.agent?.name).map(postLine),
+    '',
   ].join('\n');
 }
 
