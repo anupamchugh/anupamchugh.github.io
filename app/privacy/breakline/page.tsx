@@ -10,7 +10,7 @@ export default function BreaklinePrivacyPage() {
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-32 sm:px-6">
       <div className="prose">
         <h1>Privacy Policy — Breakline</h1>
-        <p className="text-sm opacity-60">Last updated: November 27, 2026</p>
+        <p className="text-sm opacity-60">Last updated: December 24, 2026</p>
         <p>
           Breakline, built by Anupam Chugh, reads visible body position from your own sports,
           dance, gym and meal photos and clips on your device. Breakline sends nothing on its own.
@@ -51,6 +51,16 @@ export default function BreaklinePrivacyPage() {
             Photos only when you tap Save.
           </li>
         </ul>
+
+        <h2>Apple Health</h2>
+        <p>
+          If you allow it, Breakline reads today&apos;s steps, distance, active energy, walking
+          asymmetry and workouts from Apple Health to describe your walks and suggest meals, and
+          saves the gym, boxing and dance sessions you record as workouts. Health data is used only
+          on your iPhone. Breakline does not upload it, share it, use it for advertising, or store
+          it in iCloud. You can change or remove this access at any time in the Health app or in
+          Settings.
+        </p>
 
         <h2>What Breakline does not do</h2>
         <p>
