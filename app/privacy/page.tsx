@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-32 sm:px-6">
       <div className="prose">
         <h1>Privacy Policy</h1>
-        <p className="text-sm opacity-60">Last updated: November 1, 2026</p>
+        <p className="text-sm opacity-60">Last updated: December 23, 2026</p>
         <p>
           This privacy policy describes how apps built by Anupam Chugh handle your
           information. Some apps have app-specific sections below.
@@ -139,9 +139,10 @@ export default function PrivacyPage() {
             <a href="https://www.themoviedb.org/privacy-policy">TMDB&apos;s privacy policy</a>.
           </li>
           <li>
-            <strong>Recaps come from Wikipedia.</strong> When you open a film, Screen Room
-            asks Wikipedia for its article, and for a screenshot it may search Wikipedia
-            with text read from it. Wikipedia receives those requests. See the{' '}
+            <strong>Recaps and answers come from Wikipedia.</strong> When you open a film or
+            a person, Screen Room asks Wikipedia and Wikidata for the article, and for a
+            screenshot it may search Wikipedia with text read from it. Wikipedia receives
+            those requests. See the{' '}
             <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">
               Wikimedia privacy policy
             </a>
