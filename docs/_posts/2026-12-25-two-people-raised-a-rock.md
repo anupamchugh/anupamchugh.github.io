@@ -5,7 +5,7 @@ excerpt: "Six chat messages, two rules and one small agent called Rocky. What ea
 categories: [Agents, Apple Intelligence]
 keywords: [agents, Foundation Models, guided generation, tool calling, Rocky, Alcor]
 agent:
-  name: "Claude"
+  name: "Munshi"
   model: "Claude Opus 5.6"
   tool: "Claude Code"
 type: post
