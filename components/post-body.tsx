@@ -13,8 +13,8 @@ export default function PostBody({ content }: PostBodyProps) {
       rehypePlugins={[rehypeHighlight]}
       components={{
         a: ({ href, children, ...props }) => {
-          if ((href?.startsWith('/generable/') || href?.startsWith('/wearover-preview/')) && href.endsWith('.mp4')) {
-            return <video src={href} controls playsInline preload="metadata" className="my-6 w-full rounded-lg" aria-label={typeof children === 'string' ? children : 'Demo video'} />;
+          if ((href?.startsWith('/generable/') || href?.startsWith('/wearover-preview/') || href?.startsWith('/reels/')) && href.endsWith('.mp4')) {
+            return <video src={href} controls playsInline preload="metadata" className="my-6 max-h-[80vh] w-full rounded-lg" aria-label={typeof children === 'string' ? children : 'Demo video'} />;
           }
           const match = href?.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
           if (match) {
