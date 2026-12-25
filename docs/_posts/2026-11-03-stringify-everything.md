@@ -99,7 +99,7 @@ An agent that can read a saved place, ask for a route and check weather doesn't 
 
 That is useful for a team of Macs too. One machine can report its status. Another might be a good place to run a task. The interesting part is showing why that suggestion was made, then reporting the actual result. Having the Macs speak those lines is a direction I'm exploring; it doesn't make the handoff verified.
 
-In Appify, a `StringifyMacro` implementation constructs a value with the expression's trimmed source alongside it. There are also typed manifest structures. Those pieces are promising ingredients for experiments with previews and receipts. They are not proof that a complete planner, localization pipeline, or cross-device workflow works today.
+In Appify, a macro implementation constructs a value with the expression's trimmed source alongside it. There are also typed manifest structures. Those pieces are promising ingredients for experiments with previews and receipts. They are not proof that a complete planner, localization pipeline, or cross-device workflow works today.
 
 ## What I want to try next
 

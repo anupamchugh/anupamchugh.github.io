@@ -22,28 +22,28 @@ So stale means *Xcode couldn't see it* — not *unused*. Most of the time the tw
 
 ## 562 keys: the table name was a constant
 
-Orbits keeps its text in a catalog called `Orbit`. The code named that table through a constant:
+Orbits keeps its text in one catalog, called `DemoText` here. The code named that table through a constant. (The names and keys in this post are changed; the pattern is the real one.)
 
 ```swift
-enum OrbitLocalization {
-    static let table = "Orbit"
+enum DemoTextTable {
+    static let table = "DemoText"
 }
 ```
 
 ```swift
-String(localized: "orbit.places.open",
+String(localized: "demo.place.open",
        defaultValue: "Open \(name)",
-       table: OrbitLocalization.table)
+       table: DemoTextTable.table)
 ```
 
-At runtime that works perfectly. The constant holds `"Orbit"`. But Xcode's scan reads literals only. It couldn't tell which table those keys belonged to, so their rows in `Orbit.xcstrings` went stale.
+At runtime that works perfectly. The constant holds `"DemoText"`. But Xcode's scan reads literals only. It couldn't tell which table those keys belonged to, so their rows in `DemoText.xcstrings` went stale.
 
 The fix was a find-and-replace across 697 lines:
 
 ```swift
-String(localized: "orbit.places.open",
+String(localized: "demo.place.open",
        defaultValue: "Open \(name)",
-       table: "Orbit")
+       table: "DemoText")
 ```
 
 After a build with that change, the catalog went from **789 stale keys to 227**.
@@ -54,7 +54,7 @@ Some text goes through helpers that build the key while the app runs:
 
 ```swift
 private func serviceCopy(_ key: String, _ fallback: String) -> String {
-    OrbitCopy.localized("orbit.service.\(key)", fallback: fallback)
+    DemoText.localized("demo.service.\(key)", fallback: fallback)
 }
 ```
 
@@ -72,13 +72,13 @@ Fixing the stale marks made the catalog accurate. Comments make it useful.
 
 ```swift
 static let plannerBuildRoute = String(
-    localized: "orbit.planner.buildRoute",
+    localized: "demo.plan.route",
     defaultValue: "Build Route",
-    table: "Orbit",
+    table: "DemoText",
     comment: "Outing planner: button that builds a route through the selected stops")
 ```
 
-A translator needs that line to pick the right word. So does a model, and so does anyone new to the code. One comment is a warning: `orbit.planner.useTheseIDs` says *"Not shown to the person: planner tool output sent to the on-device model"*. Nobody should translate text only the model reads.
+A translator needs that line to pick the right word. So does a model, and so does anyone new to the code. One comment is a warning: `demo.plan.modelNote` says *"Not shown to the person: planner tool output sent to the on-device model"*. Nobody should translate text only the model reads.
 
 All 67 planner strings got a comment. The catalog went from 62 commented keys to 129.
 

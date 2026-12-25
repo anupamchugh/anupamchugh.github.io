@@ -28,19 +28,21 @@ The model never decides what happens next. It answers one question per thread, a
 
 ## The answer is a type
 
+The type names in this post are changed. The code is otherwise as it was.
+
 ```swift
 @Generable(description: "What a Hacker News discussion says")
-nonisolated struct ThreadDigest: Sendable {
+nonisolated struct DiscussionSummary: Sendable {
     @Guide(description: "true only if a reader of this app would want to be interrupted for this thread; most are not")
     var shouldNotify: Bool
     @Guide(description: "What commenters agree on, disagree on, or ask", .count(1...3))
-    var points: [ThreadPoint]
+    var points: [DiscussionPoint]
     @Guide(description: "One concrete idea worth trying that a comment states, or nil")
     var ideaWorthStealing: String?
 }
 
 @Generable
-nonisolated struct ThreadPoint: Sendable {
+nonisolated struct DiscussionPoint: Sendable {
     @Guide(description: "agree, disagree or question", .anyOf(["agree", "disagree", "question"]))
     var kind: String
     @Guide(description: "The point in one short sentence")
@@ -57,14 +59,14 @@ Comments reach the model as labels — `c1`, `c2` — never with their authors. 
 ## Review is code
 
 ```swift
-nonisolated enum ShuttleReview {
+nonisolated enum SummaryReview {
     /// An output that passed review. Only `check` makes one, so store and notify can require it.
     struct Passed: Sendable, Equatable {
-        let output: ShuttleOutput
-        fileprivate init(_ output: ShuttleOutput) { self.output = output }
+        let output: SummaryOutput
+        fileprivate init(_ output: SummaryOutput) { self.output = output }
     }
 
-    static func check(_ output: ShuttleOutput, against source: ShuttleSource) throws(ShuttleDrop) -> Passed {
+    static func check(_ output: SummaryOutput, against source: SummarySource) throws(SummaryDropCause) -> Passed {
         if let key = output.key, source.seenKeys.contains(key) { throw .alreadySeen(key) }
         let points = output.points.filter { !$0.allSatisfy(\.isWhitespace) }
         guard !points.isEmpty else { throw .empty }
@@ -109,7 +111,7 @@ The model is good at the next step. It has no way to know when it's wrong. That'
 
 ## Values cross, state doesn't
 
-The digest, the pending thread and the reviewed item are all `Sendable` values. The store holds its state behind a `Mutex`. One `actor ShuttleRunner` runs the shuttles that are turned on, one run at a time, so two runs never race over the same queue.
+The digest, the pending thread and the reviewed item are all `Sendable` values. The store holds its state behind a `Mutex`. One `actor SummaryRunner` runs the shuttles that are turned on, one run at a time, so two runs never race over the same queue.
 
 A thread leaves the queue only once it's stored or dropped. If the system kills the run halfway, nothing is half-done. The next run picks up where this one stopped.
 

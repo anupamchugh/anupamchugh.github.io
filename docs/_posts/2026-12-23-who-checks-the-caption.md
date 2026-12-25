@@ -18,7 +18,7 @@ I added one. Every stop now gets a short line on screen, and a writer, a checker
 
 ## Four jobs, one actor
 
-A Swift actor called `StoryDesk` runs four steps for each landmark, and works on all the landmarks at once.
+A Swift actor runs four steps for each landmark, and works on all the landmarks at once.
 
 1. The **researcher** is code. It reads the opening of the nearest Wikipedia article with the landmark's name.
 2. The **writer** is Apple's on-device model. It picks one numbered sentence and shortens it.

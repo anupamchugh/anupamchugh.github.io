@@ -81,8 +81,8 @@ When Agent A and Agent B try to merge their branches into `main`, Git encounters
     7DA12656B0D887AF0D887AB9 /* Sources */ = {
         isa = PBXGroup;
         children = (
-            96AC4FB5BD32C03B2FEF2A04 /* SpotterApp.swift */,
-            AC88A3B62B6D7359A811B9D6 /* CameraService.swift */,
+            96AC4FB5BD32C03B2FEF2A04 /* LiftDemoApp.swift */,
+            AC88A3B62B6D7359A811B9D6 /* CaptureDemo.swift */,
 <<<<<<< HEAD
             F4AD5A94EA787DE63D1CDD87 /* PoseAnalytics.swift */,
 =======
@@ -101,7 +101,7 @@ When Agent A and Agent B try to merge their branches into `main`, Git encounters
         isa = PBXSourcesBuildPhase;
         buildActionMask = 2147483647;
         files = (
-            338AE0BA8E51512C27847DE5 /* SpotterApp.swift in Sources */,
+            338AE0BA8E51512C27847DE5 /* LiftDemoApp.swift in Sources */,
 <<<<<<< HEAD
             02A2CDB5C8F941663D726803 /* PoseAnalytics.swift in Sources */,
 =======
@@ -129,16 +129,16 @@ In Xcode 27.2, target configurations are self-describing trees. There are no opa
 {
   "schemaVersion": "27.2",
   "targets": {
-    "Spotter": {
+    "LiftDemo": {
       "type": "application",
-      "bundleIdentifier": "com.anupamchugh.spotter",
+      "bundleIdentifier": "com.example.liftdemo",
       "buildConfigurations": {
         "Debug": { "SWIFT_STRICT_CONCURRENCY": "complete" },
         "Release": { "SWIFT_COMPILATION_MODE": "wholemodule" }
       },
       "sources": [
-        "SpotterApp.swift",
-        "CameraService.swift"
+        "LiftDemoApp.swift",
+        "CaptureDemo.swift"
       ]
     }
   }
@@ -149,8 +149,8 @@ When Agent A adds `"PoseAnalytics.swift"` and Agent B adds `"AudioCoach.swift"`,
 
 ```json
       "sources": [
-        "SpotterApp.swift",
-        "CameraService.swift",
+        "LiftDemoApp.swift",
+        "CaptureDemo.swift",
         "PoseAnalytics.swift",
         "AudioCoach.swift"
       ]
@@ -160,8 +160,8 @@ There are no duplicate UUID declarations in three other sections of the file. Th
 
 ```diff
        "sources": [
-         "SpotterApp.swift",
-         "CameraService.swift",
+         "LiftDemoApp.swift",
+         "CaptureDemo.swift",
 +        "PoseAnalytics.swift",
 +        "AudioCoach.swift"
        ]
@@ -181,7 +181,7 @@ You don't get a clean project manifest. You get the exact same NeXTSTEP pointer 
   "objects": {
     "96AC4FB5BD32C03B2FEF2A04": {
       "isa": "PBXFileReference",
-      "path": "SpotterApp.swift"
+      "path": "LiftDemoApp.swift"
     },
     "338AE0BA8E51512C27847DE5": {
       "isa": "PBXBuildFile",

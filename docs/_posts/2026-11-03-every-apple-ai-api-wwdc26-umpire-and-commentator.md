@@ -20,21 +20,21 @@ The **commentator** explains. "That was a loose drive, he's been looking for tha
 
 Every app I've built on Apple's Foundation Models since last year has ended up with the same split, usually after something went wrong. The rules code is the umpire. The language model is the commentator. When I let the model keep score, it lied about the score.
 
-WWDC26 shipped a lot: a new on-device model, a server model on Private Cloud Compute, a way to plug in any model, dynamic profiles, an Evaluations framework, a command line tool, App Schemas for Siri, Visual Intelligence, and more. This post walks every piece, in that order, using the umpire/commentator split as the frame. Each section has a tiny cricket example first, then the real API, then real code from one of my apps:
+WWDC26 shipped a lot: a new on-device model, a server model on Private Cloud Compute, a way to plug in any model, dynamic profiles, an Evaluations framework, a command line tool, App Schemas for Siri, Visual Intelligence, and more. This post walks every piece, in that order, using the umpire/commentator split as the frame. Each section has a tiny cricket example first, then the real API, then real code from one of my apps. My apps' code is private, so the type and tool names in it are changed; Apple's names are not:
 
-- **Quorion** (a Blood on the Clocktower table, repo `ClocktowerTable`)
-- **Breakline** (a surf and gym coach, repo `SurfCoach`)
-- **Orbit** (a day and trip planner, repo `PlaceMatch`)
-- **Wearover** (a stylist, repo `Wardrobe`)
+- **Quorion** (a Blood on the Clocktower table)
+- **Breakline** (a surf and gym coach)
+- **Orbit** (a day and trip planner)
+- **Wearover** (a stylist)
 - **Low Roller** (a trading coach that never picks trades)
 - **Folio** (a design-reference library)
 - Apple's **Origami** sample, which I keep a copy of as the reference
 
-And three reference repos that aren't my apps:
+And three packages that aren't my apps:
 
 - Apple's open-source [**foundation-models-utilities**](https://github.com/apple/foundation-models-utilities) package (I read the `1.0.0-beta5` checkout), which holds `Skills`, the history modifiers and `ChatCompletionsLanguageModel`.
 - Rudrank Riyam's [**Foundation Lab**](https://github.com/rudrankriyam/Foundation-Models-Framework-Lab), a workbench app with a lab for nearly every API, plus an `fmf.md` that diffs the Xcode 27 Swift interface.
-- **ChughyFMStack**, my small package that runs one feature on device, in the Simulator or in previews.
+- A small package of mine that runs one feature on device, in the Simulator or in previews.
 
 The companion app for this post is **Crease**, a cricket prototype built to demonstrate these APIs in one place; some surfaces remain planned or unverified, as noted below.
 
@@ -114,7 +114,7 @@ public init(
 )
 ```
 
-And macOS 27's `fm` command has a `serve` subcommand ("Start a Chat Completions API server", per `fm --help` on my Mac). ChughyFMStack uses that to give the **iOS Simulator** a real model during development: a DEBUG-only `MacBridgeBackend` posts to the Mac's `fm serve` at `http://127.0.0.1:1976/v1/chat/completions`. Its own doc comment notes the limit: text and `@Generable` output work, but "Tools don't: `fm serve` answers tool calls in plain text". It's a commentator on the radio, not one in the booth.
+And macOS 27's `fm` command has a `serve` subcommand ("Start a Chat Completions API server", per `fm --help` on my Mac). My small package uses that to give the **iOS Simulator** a real model during development: a DEBUG-only backend posts to the Mac's `fm serve` at `http://127.0.0.1:1976/v1/chat/completions`. Its own doc comment notes the limit: text and `@Generable` output work, but "Tools don't: `fm serve` answers tool calls in plain text". It's a commentator on the radio, not one in the booth.
 
 If you're writing a provider, the protocol has two halves ([339](https://developer.apple.com/videos/play/wwdc2026/339/)):
 
@@ -161,11 +161,11 @@ Two things for app developers, not provider authors:
 - The protocol is also the best **test seam** I've found. Breakline's profiles take an optional model so tests can inject a scripted one:
 
 ```swift
-// from SurfCoach/App/iOS/CoachProfile.swift
-struct CoachProfile: LanguageModelSession.DynamicProfile {
-    let grounding: CoachGrounding
-    let sport: SportProfile
-    let ledger: ChatTokenLedger
+// from Breakline, names changed
+struct GuideProfile: LanguageModelSession.DynamicProfile {
+    let grounding: PhotoEvidence
+    let sport: SportInfo
+    let ledger: TokenBudget
     /// Nil is the system model. Tests supply a scripted one.
     var languageModel: (any LanguageModel)? = nil
 
@@ -210,7 +210,7 @@ struct CoachProfile: LanguageModelSession.DynamicProfile {
 
 ### `tokenCount` and `contextSize`
 
-Covered above. The habit that matters: measure your instructions + tool schemas + a typical turn with `tokenCount(for:)` and budget against `contextSize` for the device you're on. Breakline does exactly this with a `ChatTokenLedger` that trims history to a counted-token budget (see the `historyTransform { ledger.bounded($0) }` call above).
+Covered above. The habit that matters: measure your instructions + tool schemas + a typical turn with `tokenCount(for:)` and budget against `contextSize` for the device you're on. Breakline does exactly this with a `TokenBudget` that trims history to a counted-token budget (see the `historyTransform { ledger.bounded($0) }` call above).
 
 When it overflows anyway: iOS 27 throws `LanguageModelError.contextSizeExceeded` ([339](https://developer.apple.com/videos/play/wwdc2026/339/)). The old `LanguageModelSession.GenerationError.exceededContextWindowSize` is now marked deprecated in the docs ([docs](https://developer.apple.com/documentation/foundationmodels/languagemodelsession/generationerror/exceededcontextwindowsize(_:))).
 
@@ -240,7 +240,7 @@ struct MatchProfile: LanguageModelSession.DynamicProfile {
 **Real code — the before/after that taught me this.** Quorion's bots used to open a brand new session for every line of table talk:
 
 ```swift
-// from ClocktowerTable/Sources/AIBotBrain.swift, before commit 6a01af1
+// from Quorion, before the fix
 let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
 let session = LanguageModelSession(model: model, instructions: Instructions {
     Self.dialogueBrief(for: player)
@@ -255,8 +255,8 @@ let response = try await session.respond(
 Two bugs in one: each bot forgot what it had claimed a minute ago, and every line paid the model's cold start because `prewarm()` ran right before `respond`. The fix keeps **one session per seat for the whole game**, built from a profile:
 
 ```swift
-// from ClocktowerTable/Sources/AIBotBrain.swift, after commit 6a01af1
-struct BotVoiceProfile: LanguageModelSession.DynamicProfile {
+// from Quorion, after the fix, names changed
+struct TableTalkProfile: LanguageModelSession.DynamicProfile {
     let brief: String
 
     var body: some DynamicProfile {
@@ -270,15 +270,15 @@ struct BotVoiceProfile: LanguageModelSession.DynamicProfile {
 
 private var voiceSessions: [UUID: LanguageModelSession] = [:]
 
-func voiceSession(for player: AIGamePlayer) -> LanguageModelSession {
+func voiceSession(for player: DemoSeat) -> LanguageModelSession {
     if let session = voiceSessions[player.id] { return session }
-    let session = LanguageModelSession(profile: BotVoiceProfile(brief: Self.dialogueBrief(for: player)))
+    let session = LanguageModelSession(profile: TableTalkProfile(brief: Self.dialogueBrief(for: player)))
     voiceSessions[player.id] = session
     return session
 }
 
 /// Call when the table opens, well before the first line, so the model is loaded by then.
-func prewarmVoices(for players: [AIGamePlayer]) {
+func prewarmVoices(for players: [DemoSeat]) {
     guard modelStatus.isAvailable else { return }
     for player in players where !player.isHuman {
         voiceSession(for: player).prewarm()
@@ -288,20 +288,20 @@ func prewarmVoices(for players: [AIGamePlayer]) {
 
 A new game calls `resetVoiceSessions()`, so no seat carries the last game's claims, and a context overflow restarts that one seat once.
 
-> **Follow-up for Quorion:** the overflow retry still catches the deprecated `GenerationError.exceededContextWindowSize`. On iOS 27 it should also catch `LanguageModelError.contextSizeExceeded`, the way Breakline's `CoachErrorPresentation.swift` already does. (That fix is next.)
+> **Follow-up for Quorion:** the overflow retry still catches the deprecated `GenerationError.exceededContextWindowSize`. On iOS 27 it should also catch `LanguageModelError.contextSizeExceeded`, the way Breakline already does. (That fix is next.)
 
 ### `DynamicInstructions`
 
 `DynamicInstructions` groups instructions *and* tools into a reusable, composable block; nest one inside another and the instructions and tools concatenate ([242](https://developer.apple.com/videos/play/wwdc2026/242/)). Think of it as a specialist's briefing card you can hand to any commentator.
 
 ```swift
-// from SurfCoach/App/iOS/CoachProfile.swift
-struct CoachInstructions: DynamicInstructions {
-    let sport: SportProfile
+// from Breakline, names changed
+struct GuideInstructions: DynamicInstructions {
+    let sport: SportInfo
 
     var body: some DynamicInstructions {
-        Instructions(CoachPrompt.instructions(for: sport))
-        Instructions("For photo-specific drill questions, use checkSportDrill or poseFacts when useful. General \(sport.displayName) explanations do not require a pose tool.")
+        Instructions(GuidePrompt.instructions(for: sport))
+        Instructions("For photo-specific drill questions, use drillIdea or bodyFacts when useful. General \(sport.displayName) explanations do not require a pose tool.")
     }
 }
 ```
@@ -309,15 +309,15 @@ struct CoachInstructions: DynamicInstructions {
 And conditional content is just `if`, the same as SwiftUI. Breakline's gym coach gets meal tools only when the sport is gym:
 
 ```swift
-// from SurfCoach/App/iOS/CoachProfile.swift
+// from Breakline, names changed
 Profile {
-    CoachInstructions(sport: sport)
-    PoseFactsTool(grounding: grounding)
-    SportDrillTool(grounding: grounding, sport: sport)
+    GuideInstructions(sport: sport)
+    BodyFactsTool(grounding: grounding)
+    DrillIdeaTool(grounding: grounding, sport: sport)
     if sport == .gym {
-        Instructions("For questions about today's food or meals, call mealsToday and answer only from what it returns. ...")
-        MealsTodayTool()
-        MealPlanTool()
+        Instructions("For questions about today's food or meals, call todaysFood and answer only from what it returns. ...")
+        TodaysFoodTool()
+        FoodPlanTool()
     }
 }
 ```
@@ -329,7 +329,7 @@ Profile {
 A naive `suffix(4)` can split a question from its answer. Breakline's version keeps the instructions and starts the window on a prompt:
 
 ```swift
-// from SurfCoach/App/iOS/CoachProfile.swift
+// from Breakline, names changed
 /// Keeps the instructions plus the last four entries, starting on a prompt so
 /// a question is never separated from its answer.
 static func shortHistory(_ entries: [Transcript.Entry]) -> [Transcript.Entry] {
@@ -392,19 +392,19 @@ let call = try await session.respond(to: "Describe: \(event.summary)", generatin
 Low Roller's coach returns a reply plus up to three buttons, and the buttons are an enum, so the model can only pick buttons that exist:
 
 ```swift
-// from LowRoller/App/Coach/CoachModel.swift
+// from Low Roller, names changed
 @Generable
-struct CoachReply {
+struct DemoReply {
     @Guide(description: "The reply to the person, plain text, under 120 words")
     var reply: String
     @Guide(description: "One to three buttons to show under the reply, most useful first", .maximumCount(3))
-    var actions: [CoachButton]
+    var actions: [DemoReplyButton]
 }
 
 /// The buttons the model may choose from. Calling a helpline is never the model's choice; the
 /// distress guard adds it.
 @Generable
-enum CoachButton {
+enum DemoReplyButton {
     case pause, checkIn, sizeCheck, reviewTrades, practiceChart
     case lessonSeatbelt, lessonForecast, lessonHouseEdge, lessonBattingAverage, lessonMovieTicket
     // ...
@@ -420,7 +420,7 @@ A caution from the same file: "The structured reply can trip the on-device guard
 When the allowed values are only known at runtime, build the schema at runtime ([docs](https://developer.apple.com/documentation/foundationmodels/dynamicgenerationschema)). This is the strongest umpire move in any of my apps. Orbit's planner sometimes named a place its tools never returned. The repair pass rebuilds the schema so the place ID can **only** be one of the grounded IDs:
 
 ```swift
-// from PlaceMatch/PlaceMatch/Services/OrbitPlanner.swift
+// from Orbit, names changed
 /// A second, tool-free response whose place ids can only be grounded ones
 /// (`anyOf`), so the model cannot invent a place this time.
 let stop = DynamicGenerationSchema(name: "Stop", properties: [
@@ -461,14 +461,14 @@ struct CareerStatsTool: Tool {
 
 ### Tools
 
-Low Roller's rule is the one I now use everywhere: "every number the model mentions comes from a tool backed by deterministic code" (`LowRoller/App/Coach/CoachModel.swift`). Its `SizeCheckTool` takes capital, entry, exit and risk percent as `@Generable` arguments and does the arithmetic in Swift.
+Low Roller's rule is the one I now use everywhere: "every number the model mentions comes from a tool backed by deterministic code". Its `RiskSumTool` takes capital, entry, exit and risk percent as `@Generable` arguments and does the arithmetic in Swift.
 
 ### Tool calling mode
 
 New: `.allowed` (default), `.disallowed`, `.required`. With `.required` the model is "essentially in a while loop" and **you** must provide an exit ([242](https://developer.apple.com/videos/play/wwdc2026/242/)). Orbit learned this on device: "the model retried a failing route call until the turn timed out". Its fix is a counted exit:
 
 ```swift
-// from PlaceMatch/PlaceMatch/Services/OrbitPlanner.swift
+// from Orbit, names changed
 /// After this many tool calls the model must answer with what it has.
 static let maximumToolCalls = 8
 
@@ -496,7 +496,7 @@ struct PhoneFriendTool<P: LanguageModelSession.DynamicProfile>: Tool {
 }
 ```
 
-Orbit uses a small baton-pass: `OrbitSetPlanScopeTool` lets the model switch between planning a day and a trip, and the profile re-reads `turn.scope` before the next request, adding `plan_trip_days` only in trip scope.
+Orbit uses a small baton-pass: `SetScopeTool` lets the model switch between planning a day and a trip, and the profile re-reads `turn.scope` before the next request, adding `trip_days` only in trip scope.
 
 ### Skills
 
@@ -530,19 +530,19 @@ Skills fit an 8K on-device context well: the commentator carries the index card,
 "Tool admission" is my name for the check that runs **before** a tool does anything. Apple's security session shows it as an `onToolCall` that throws unless the user confirms a risky tool ([347](https://developer.apple.com/videos/play/wwdc2026/347/)). Orbit uses the same hook for a different rule: a tool the person switched off must never run, even if an earlier turn's transcript makes the model ask for it.
 
 ```swift
-// from PlaceMatch/PlaceMatch/Services/OrbitPlanner.swift
+// from Orbit, names changed
 /// Runs before any tool: a tool whose switch is off never runs, even if
 /// the model asks for it from an earlier turn's transcript.
-static func admit(toolName: String, tools: OrbitPlanTools) throws {
-    let id: OrbitToolID? = switch toolName {
-    case "search_saved_places": .savedPlaces
-    case "search_apple_maps": .mapKitSearch
-    case "get_route": .mapKitRoute
-    case "get_weather": .weatherKit
+static func admit(toolName: String, tools: DemoPlanTools) throws {
+    let id: DemoToolID? = switch toolName {
+    case "saved_places": .savedPlaces
+    case "map_search": .mapKitSearch
+    case "route_between": .mapKitRoute
+    case "weather_at": .weatherKit
     default: nil
     }
     if let id, !tools.isEnabled(id) {
-        throw OrbitPlannerError.toolTurnedOff(toolName)
+        throw DemoPlanError.toolTurnedOff(toolName)
     }
 }
 
@@ -579,7 +579,7 @@ Image attachments work from `UIImage`, `NSImage`, `CGImage`, Core Image types, C
 Folio already uses it, with an umpire-style instruction:
 
 ```swift
-// from Folio/Sources/Folio/Folio.swift
+// from Folio
 let session = LanguageModelSession(instructions: "Describe only visible design details. Do not infer the app's functionality or claim that this mockup is a real product.")
 let response = try await session.respond {
     "Briefly describe the visible layout, colors, and interface elements in this design."
@@ -589,7 +589,7 @@ let response = try await session.respond {
 
 Xcode 27.2 beta goes further: `DataAttachmentRepresentable` lets your own binary types, identified by `UTType`, travel in prompts and transcripts ([docs](https://developer.apple.com/documentation/foundationmodels/dataattachmentrepresentable), marked beta; Foundation Lab's `fmf.md` records the change against the 27.2 beta SDK interface). Treat it as beta until it ships.
 
-Breakline's coach instructions are the best example of keeping the commentator honest about a still frame: "A still frame does not establish motion, timing, board pressure, wave conditions, or eye direction … Never invent an observation or measurement" (`SurfCoach/App/iOS/CoachProfile.swift`). For cricket: a single frame can't tell you whether the ball was swinging.
+Breakline's coach instructions are the best example of keeping the commentator honest about a still frame: "A still frame does not establish motion, timing, board pressure, wave conditions, or eye direction … Never invent an observation or measurement". For cricket: a single frame can't tell you whether the ball was swinging.
 
 ### Vision tools: `OCRTool` and `BarcodeReaderTool`
 
@@ -618,7 +618,7 @@ let specs  = await SpecsDesigner.design("round tortoiseshell") // optional Image
 let result = Overlay.place(specs, between: points.leftPupil, and: points.rightPupil)
 ```
 
-Vision's `DetectFaceLandmarksRequest` ([docs](https://developer.apple.com/documentation/vision/detectfacelandmarksrequest)) is the umpire. It finds the pupils, and plain geometry decides where the frames sit and how wide they are. The generated drawing is the commentator's flourish: it can change the style, never the fit. If the drawing fails or Image Playground isn't supported, the app still places a plain frame correctly. I already read face landmarks in two other repos (`LineageMirror`, `FaceFrame`), so the umpire half exists.
+Vision's `DetectFaceLandmarksRequest` ([docs](https://developer.apple.com/documentation/vision/detectfacelandmarksrequest)) is the umpire. It finds the pupils, and plain geometry decides where the frames sit and how wide they are. The generated drawing is the commentator's flourish: it can change the style, never the fit. If the drawing fails or Image Playground isn't supported, the app still places a plain frame correctly. I already read face landmarks in two other apps, so the umpire half exists.
 
 ### Image Playground
 
@@ -627,7 +627,7 @@ For *making* images, adopt `imagePlaygroundSheet` with concepts (`.text`, `.extr
 Wearover seeds the sheet from what the model saw:
 
 ```swift
-// from Wardrobe/Wardrobe/UI/TryOnView.swift
+// from Wearover
 .imagePlaygroundSheet(
     isPresented: $showingPlayground,
     concepts: model.request.playgroundConcepts(seen: model.outfitDescription),
@@ -659,11 +659,11 @@ struct LogWicketIntent: AppIntent {
 App Intents are the base. `AppShortcutsProvider` gives intents spoken phrases with no setup ([docs](https://developer.apple.com/documentation/appintents/appshortcutsprovider)). Four of my apps already have one; Low Roller's:
 
 ```swift
-// from LowRoller/App/Intents.swift
-struct LowRollerShortcuts: AppShortcutsProvider {
+// from Low Roller, names changed
+struct DemoShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
-            intent: PauseTradingIntent(),
+            intent: TakeBreakIntent(),
             phrases: ["Pause my trading in \(.applicationName)", "Take a trading break with \(.applicationName)"],
             shortTitle: "Pause trading",
             systemImageName: "pause.circle"
@@ -692,7 +692,7 @@ import VisualIntelligence
 
 struct ScorecardSearch: IntentValueQuery {
     @Dependency var archive: MatchArchive
-    func values(for input: SemanticContentDescriptor) async throws -> [MatchEntity] {
+    func values(for input: SemanticContentDescriptor) async throws -> [CricketMatchEntity] {
         guard let pixelBuffer = input.pixelBuffer else { return [] }
         return try await archive.matches(resembling: pixelBuffer)
     }
@@ -744,7 +744,7 @@ For agents, evaluate the **trajectory**, not just the answer: `TrajectoryExpecta
 
 Apple's line about PCC versus on-device applies to every choice in this post: decide "based on data, not just vibes" ([319](https://developer.apple.com/videos/play/wwdc2026/319/)). And because history rewrites can confuse the model, Apple says to evaluate context-engineering strategies the same way ([242](https://developer.apple.com/videos/play/wwdc2026/242/)). **No app of mine has an Evaluation yet.**
 
-> **In Crease:** a `CommentaryFaithfulnessEvaluation` that scores one property: the commentator never claims a ball outcome the match engine didn't produce. The same audit code replaces an unfaithful live line with a plain template line.
+> **In Crease:** an evaluation that scores one property: the commentator never claims a ball outcome the match engine didn't produce. The same audit code replaces an unfaithful live line with a plain template line.
 
 ### Instruments for agents
 
@@ -759,7 +759,7 @@ fm schema object --name BallCall --string line > /tmp/ball.json
 fm respond "Describe: short ball, pulled for six over square leg" --schema /tmp/ball.json
 ```
 
-Low Roller's instructions are shaped by `fm`: "Worded positively on purpose: lists of 'never' rules and helpline lines made the on-device model's guardrails reject ordinary questions (tested with `fm`). Those rules are enforced in code instead: CoachGuard before the model, soundsLikeAdvice after it." That comment is this whole post in two sentences.
+Low Roller's instructions are shaped by `fm`: "Worded positively on purpose: lists of 'never' rules and helpline lines made the on-device model's guardrails reject ordinary questions (tested with `fm`). Those rules are enforced in code instead: [one check] before the model, [another] after it." That comment is this whole post in two sentences.
 
 ### Indirect prompt injection
 
@@ -796,15 +796,15 @@ For a cricket app, untrusted content is a fan forum, a shared match link, a comm
 
 ### Actor isolation
 
-`LanguageModelSession` is a `final class` that is `Sendable` ([242](https://developer.apple.com/videos/play/wwdc2026/242/), code at 17:51), so you can hold it from an actor. Pick one owner and stick to it. Quorion's `AIBotBrain` is `@MainActor`; Orbit's drafter guards its session with a lock because its profile, tools and app share `OrbitPlannerTurn` across isolation domains (`PlaceMatch/PlaceMatch/Services/OrbitPlanner.swift`). Lifecycle callbacks there hop back explicitly: `await MainActor.run { steps.toolStarted(name: name) }`.
+`LanguageModelSession` is a `final class` that is `Sendable` ([242](https://developer.apple.com/videos/play/wwdc2026/242/), code at 17:51), so you can hold it from an actor. Pick one owner and stick to it. Quorion's bot code is `@MainActor`; Orbit's drafter guards its session with a lock because its profile, tools and app share `DemoPlanTurn` across isolation domains. Lifecycle callbacks there hop back explicitly: `await MainActor.run { steps.toolStarted(name: name) }`.
 
 ### One request per session
 
 A session handles one request at a time; a second concurrent one fails with `LanguageModelSession.Error.concurrentRequests` ([docs](https://developer.apple.com/documentation/foundationmodels/languagemodelsession/error/concurrentrequests)). Check `isResponding`, or serialize in your own model. Low Roller does the simplest thing:
 
 ```swift
-// from LowRoller/App/Coach/CoachModel.swift
-func send(_ text: String, state: AppState) async {
+// from Low Roller, names changed
+func send(_ text: String, state: DemoAppModel) async {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty, !isThinking else { return }
     // ...
@@ -827,7 +827,7 @@ Cancelling a response rolls the transcript back to its previous state by default
 **In plain words.** An app has two kinds of words on screen. Words *you* wrote, like button labels and error messages, live in a String Catalog (`.xcstrings`) and get translated ahead of time. Words the *model* writes are made fresh at runtime, in whatever language the model supports. Keep the two apart: the scoreboard labels are printed; the commentary is live.
 
 ```swift
-struct CommentaryLine: View {
+struct BallDescriptionRow: View {
     let line: String?        // model output: never a catalog key
     var body: some View {
         if let line {
@@ -845,7 +845,7 @@ The rules:
 - **Handle the failure in your own words.** Breakline turns `LanguageModelError.unsupportedLanguageOrLocale` (and `.timeout`, `.refusal`, `.contextSizeExceeded`) into catalog-backed copy:
 
 ```swift
-// from SurfCoach/VideoCore/Sources/VideoCore/CoachErrorPresentation.swift
+// from Breakline
 if let modelError = error as? LanguageModelError {
     switch modelError {
     case .timeout:
@@ -883,10 +883,10 @@ The ones in this post, and what each one writes for you:
 
 | Macro | What it's for | Where it appears |
 |---|---|---|
-| `@Generable` | Turns a struct or enum into an output schema (and tool `Arguments`) | Low Roller `CoachReply`, Orbit `OrbitPlanScope` |
+| `@Generable` | Turns a struct or enum into an output schema (and tool `Arguments`) | Low Roller `DemoReply`, Orbit `DemoPlanScope` |
 | `@Guide` | A description and constraints on one property | Low Roller `@Guide(..., .maximumCount(3))` |
 | `@SessionPropertyEntry` / `@SessionProperty` | Session-wide state shared by profiles and tools | [242](https://developer.apple.com/videos/play/wwdc2026/242/); `@SessionProperty(\.history)` in a tool in [237](https://developer.apple.com/videos/play/wwdc2026/237/) |
-| `@LanguageModelSession.DynamicProfileBuilder` | A result builder, not a macro, but the same idea: `if`/`switch` inside a profile | Breakline `CoachProfile` |
+| `@LanguageModelSession.DynamicProfileBuilder` | A result builder, not a macro, but the same idea: `if`/`switch` inside a profile | Breakline `GuideProfile` |
 | `@AppEntity(schema:)` / `@AppIntent(schema:)` | Makes an entity or intent match a Siri App Schema | [240](https://developer.apple.com/videos/play/wwdc2026/240/), [343](https://developer.apple.com/videos/play/wwdc2026/343/) |
 | `@Property(indexingKey:)` | Maps an entity value into Spotlight | [240](https://developer.apple.com/videos/play/wwdc2026/240/) |
 | `@UnionValue` | One query returns several entity types | [297](https://developer.apple.com/videos/play/wwdc2026/297/) |

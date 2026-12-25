@@ -30,6 +30,6 @@ On a more recent Mac chair replay, the stylist described the original black upho
 
 One capped Mac benchmark asked the stylist for a linen outfit. It returned a plan in about eight seconds, with three tool calls. Instruments recorded 2,553 tokens across four model inferences, including the nested photo description. That was one benchmark run. The iPhone generation and its wait time belong to a separate measurement.
 
-There’s [a key for every screen](/posts/a-key-for-every-screen/). The in-chat review uses `wearover.edit.customise`. Photo Studio uses `wearover.studio.photostudio`. Those keys let a live capture and a design preview travel to Folio with the evidence for each.
+There’s [a key for every screen](/posts/a-key-for-every-screen/). The in-chat review has one, and so does Photo Studio. Those keys let a live capture and a design preview travel to Folio with the evidence for each.
 
 The next room experiment is still open. Point at a chair, lock the selection, then add a second copy beside it. A drag should move the copy immediately. I want the room to stay still while the furniture moves.

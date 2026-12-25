@@ -15,7 +15,7 @@ This is a report on where the prompts live, and on the session shape that replac
 
 ## What is hardcoded today
 
-DocPolish résumé mode keeps its instructions inside Swift. `ResumeStage` in `ResumeStageProfile.swift` switches Story, Write, and Tailor, and each case owns a multiline string: temperature, rules, and the demand that a `basis` copy the person's words. `ResumeChatMode` does the same for Ask and Tailor. Adding a desk means editing those literals.
+DocPolish résumé mode keeps its instructions inside Swift. (Type names and keys from my own apps are changed in this post.) `DeskStage` switches Story, Write, and Tailor, and each case owns a multiline string: temperature, rules, and the demand that a `basis` copy the person's words. `DeskChatMode` does the same for Ask and Tailor. Adding a desk means editing those literals.
 
 The résumé is only one of those desks. The same app already explains a PDF, runs a gap board, and brainstorms a story. Each of those is another agent type. They should not each grow a private string.
 
@@ -23,10 +23,10 @@ The résumé is only one of those desks. The same app already explains a PDF, ru
 
 On the piece-discussion work, two catalogs hold the words:
 
-- `Instructions.xcstrings` keys include `piece-discussion.v1.instructions`, `piece-discussion.v2.instructions`, `agent-practice.defense.v1`, and `agent-practice.tactical-checks.v1`.
-- `Prompts.xcstrings` keys include `piece-discussion.v2.prompt` and `agent-practice.reply.v1`.
+- The Instructions catalog has keys such as `move-talk.v1.instructions`, `move-talk.v2.instructions`, `council.defense.v1`, and `council.tactics.v1`.
+- The Prompts catalog has keys such as `move-talk.v2.prompt` and `council.reply.v1`.
 
-Each entry is `extractionState: manual`. The English value is the prompt. The key is the version. `FoundationModelCoachService.choosePieceDiscussionMoves` builds the session with `String(localized: "piece-discussion.v2.instructions", table: "Instructions")` and sends `piece-discussion.v2.prompt` from the Prompts table. `AgentPractice` does the same for the council: the focus picks an Instructions key, and the reply prompt comes from Prompts.
+Each entry is `extractionState: manual`. The English value is the prompt. The key is the version. The coach service builds the session with `String(localized: "move-talk.v2.instructions", table: "Instructions")` and sends `move-talk.v2.prompt` from the Prompts table. The council works the same way: the focus picks an Instructions key, and the reply prompt comes from Prompts.
 
 v1 remains in the catalog after v2 ships. A review can diff the words without diffing the session.
 
@@ -44,7 +44,7 @@ Apple's Origami sample, checked out locally, is one `LanguageModelSession` with 
 
 `CoachInstructions` is a `DynamicInstructions`. Its body is an `Instructions` block plus tools: paper size, unit conversion, and moving a photo to a step. The sample still writes that paragraph as a literal. The orchestration is not a literal. Screen Room uses the same profile type and sets `toolCallingMode` to `.disallowed` after two tool calls in a turn.
 
-DocPolish already has the code-owned steps beside this. `ResumeGenerator` runs Read, Keep lines that quote you, Match the posting, and Lay out the PDF through `AlcorStepRun`. Those steps stay in code. The profile decides which instructions and tools are in the room.
+DocPolish already has the code-owned steps beside this. A résumé generator runs Read, Keep lines that quote you, Match the posting, and Lay out the PDF through a shared step runner. Those steps stay in code. The profile decides which instructions and tools are in the room.
 
 ## The shape to copy
 

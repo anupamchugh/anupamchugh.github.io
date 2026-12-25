@@ -31,16 +31,16 @@ On 10 Nov 2026 the strip became a screen of its own, **Pick the clearest face**,
 3. **The model picks from a closed list.** What it may name is a `@Generable` enum that mirrors the routes, plus `none`. It can't invent a screen. The enum's cases are the only answers it can give.
 4. **Code decides, the person taps.** A suggested screen opens only if it's real and works on the open photo right now. In the assistant, the suggestion shows up as a button under the reply.
 
-Here is the enum, as it was in that change:
+Here is the enum, as it was in that change, with the type names changed:
 
 ```swift
-/// What the on-device model may answer when asked which screen a request means. A mirror of `WearoverRoute`
+/// What the on-device model may answer when asked which screen a request means. A mirror of `DemoAppScreen`
 /// plus `none`: the model can only name a screen that exists, and code decides whether it opens.
 @Generable
-nonisolated enum WearoverDestination: String, CaseIterable, Sendable {
+nonisolated enum DemoScreenChoice: String, CaseIterable, Sendable {
     case none, settings, severalPhotos, chairPreview, salon, nailPolish, pickBestPhoto
 
-    var route: WearoverRoute? {
+    var route: DemoAppScreen? {
         switch self {
         case .none: nil
         case .settings: .settings
@@ -60,7 +60,7 @@ And here is the gate between the model and the screen:
 
 ```swift
 @discardableResult
-func open(proposed destination: WearoverDestination?, for model: TryOnModel) -> Bool {
+func open(proposed destination: DemoScreenChoice?, for model: DemoPhotoModel) -> Bool {
     guard let route = destination?.route, route.isAvailable(for: model) else { return false }
     open(route)
     return true
